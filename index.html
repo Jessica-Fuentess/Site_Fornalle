@@ -914,7 +914,8 @@
     .calendario td { height: 28px; padding: 0; }
     /* Cada célula vira uma barrinha: quanto maior o nível, mais forte a cor */
     .calendario td span.nivel { display: block; height: 100%; border-radius: 7px; transform-origin: bottom; }
-    .nivel-0 { background: repeating-linear-gradient(135deg, transparent 0 4px, var(--linha) 4px 5px); }
+    .nivel-0 { background: repeating-linear-gradient(135deg, transparent 0 4px, #CDBFAC 4px 5.5px); box-shadow: inset 0 0 0 1px #E2D9CC; }
+    /* v8: as listras do "Fora de linha" ficaram um pouco mais escuras (antes usavam a cor --linha, quase invisível) */
     .nivel-1 { background: #EFE7DA; }
     .nivel-2 { background: #F0C982; }
     .nivel-3 { background: var(--brasa); }
@@ -959,6 +960,24 @@
     .conteiner p strong { color: var(--farinha); }
     /* Desenho do contêiner de 20 pés visto de cima: 10 posições de palete (5 x 2) */
     .conteineres { display: grid; gap: 8px; }
+    /* v8: frota. Todos os contêineres aparecem como miniaturas (até 40); cada uma é um botão
+       que abre o desenho detalhado daquele contêiner logo abaixo. */
+    .frota { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 12px; padding: 0; }
+    .frota[hidden] { display: none; }
+    .frota button {
+      position: relative; width: 40px; height: 22px; padding: 0; border-radius: 4px; cursor: pointer;
+      border: 1.5px solid rgba(248, 247, 244, .45); background: rgba(248, 247, 244, .06); overflow: hidden;
+      animation: palete-entra .35s var(--suave) both; animation-delay: calc(var(--n) * 25ms);
+    }
+    /* o preenchimento mostra quanto daquele contêiner está ocupado */
+    .frota button::before { content: ""; position: absolute; inset: 2px auto 2px 2px; width: calc((100% - 4px) * var(--cheio)); background: var(--trigo); border-radius: 2px; }
+    .frota button[aria-pressed="true"] { border-color: var(--farinha); box-shadow: 0 0 0 2px var(--oliva), 0 0 0 4px var(--trigo); }
+    .frota button:hover { border-color: var(--farinha); }
+    .frota__dica { font-size: .8rem; color: var(--texto-oliva); margin: 0 0 6px; }
+    .frota__dica[hidden] { display: none; }
+    .detalhe-conteiner { font-size: .85rem; color: var(--farinha); margin: 0 0 8px; }
+    .conteineres .caixa-conteiner { grid-template-rows: repeat(2, 30px); gap: 4px; padding: 6px 6px 6px 10px; max-width: 360px; }
+    @media (pointer: coarse) { .frota button { width: 44px; height: 30px; } }
     .caixa-conteiner {
       display: grid; grid-template-columns: repeat(5, 1fr); grid-template-rows: repeat(2, 22px); gap: 3px;
       padding: 5px 5px 5px 9px; border: 1.5px solid rgba(248, 247, 244, .55); border-radius: 4px;
@@ -1086,7 +1105,23 @@
     .porto__cena.final .cabo { opacity: 0; }
     .porto__cena.final .navio, .porto__cena.final .segue-navio { animation: none; }
 
-    .porto__painel { display: grid; gap: 24px; margin-top: 24px; }
+    /* v8: desenho e etapas lado a lado.
+       Celular e tablet: o desenho "gruda" logo abaixo do topo (sticky) enquanto as etapas passam por baixo.
+       Computador: desenho e documentos à esquerda, etapas à direita, tudo visível de uma vez. */
+    .porto__grade { display: grid; gap: 20px; grid-template-areas: "palco" "etapas" "docs"; }
+    .porto__palco {
+      grid-area: palco; position: sticky; top: var(--topo-altura); z-index: 2;
+      /* o fundo cobre o texto que passa por baixo; o padding de cima fecha o vão até o topo */
+      background: var(--massa); padding: 8px 0 10px; margin: -8px 0 -10px;
+    }
+    .embarque { grid-area: etapas; }
+    .documentos { grid-area: docs; }
+    /* Legenda embaixo do desenho: diz qual etapa a cena está mostrando agora */
+    .porto__agora { display: flex; align-items: center; gap: 10px; margin-top: 10px; font-size: .9rem; color: var(--casca); }
+    .porto__agora b { flex: none; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--brasa); color: #fff; font-size: .78rem; }
+    .porto__agora span { font-weight: 600; }
+    .porto__barra { height: 4px; border-radius: 4px; background: var(--linha); margin-top: 10px; overflow: hidden; }
+    .porto__barra i { display: block; height: 100%; width: calc(var(--feito, 0) * 100%); background: var(--brasa); border-radius: inherit; transition: width .6s var(--suave); }
     .embarque { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; counter-reset: emb; }
     .embarque li { counter-increment: emb; position: relative; padding: 8px 0 8px 40px; color: var(--texto-suave); transition: color .4s ease; }
     .embarque li::before {
@@ -1100,6 +1135,10 @@
     .embarque li.feito, .embarque li.atual { color: var(--casca); }
     .embarque li.feito::before { content: "✓"; background: var(--oliva); color: var(--farinha); border-color: var(--oliva); }
     .embarque li.atual::before { background: var(--brasa); color: #fff; border-color: var(--brasa); }
+    .embarque li { border-radius: 12px; transition: color .4s ease, background-color .4s ease; }
+    .embarque li.atual { background: var(--cartao); box-shadow: 0 2px 10px rgba(43, 27, 18, .06); }
+    .embarque li::before { left: 8px; }
+    .embarque li { padding-left: 46px; padding-right: 10px; }
     .documentos { background: var(--cartao); border: 1px solid var(--linha); border-radius: var(--raio); padding: 20px; align-self: start; }
     .documentos h3 { font-size: 1rem; margin-bottom: 10px; }
     .documentos ul { list-style: none; margin: 0 0 16px; padding: 0; }
@@ -1114,8 +1153,15 @@
     .numeros :focus-visible { outline-color: var(--trigo); }
 
     @media (min-width: 768px) {
-      .porto__painel { grid-template-columns: 1.3fr 1fr; gap: 40px; }
+      .porto__grade { grid-template-columns: 1.2fr 1fr; grid-template-areas: "palco palco" "etapas docs"; column-gap: 32px; }
     }
+    @media (min-width: 1024px) {
+      .porto__grade { grid-template-columns: 1.45fr 1fr; grid-template-areas: "palco etapas" "docs etapas"; column-gap: 48px; align-items: start; }
+      .porto__palco { top: calc(var(--topo-altura) + 16px); }
+      .embarque { align-self: center; }
+    }
+    /* Celular deitado: a tela é baixa demais para o desenho ficar grudado */
+    @media (max-height: 520px) { .porto__palco { position: static; } }
     @media (min-width: 1024px) {
       .mapa__grade { grid-template-columns: 1fr 1fr; gap: 56px; }
     }
@@ -2010,7 +2056,9 @@
           <p>Acompanhe um embarque de exportação, da reserva no navio até a chegada em Buenos Aires.</p>
         </div>
 
-        <div class="porto__cena-moldura" data-revelar>
+        <div class="porto__grade">
+        <div class="porto__palco" data-revelar>
+        <div class="porto__cena-moldura">
           <svg class="porto__cena" id="cena-porto" viewBox="0 0 960 300" aria-hidden="true">
             <!-- mar e ondas -->
             <rect x="0" y="226" width="960" height="74" fill="#D6E2DA"/>
@@ -2060,8 +2108,12 @@
             </g>
           </svg>
         </div>
+          <!-- v8: legenda da cena. Repete a etapa que o desenho está mostrando, para ligar desenho e texto.
+               aria-hidden: o leitor de tela já tem a lista de etapas logo abaixo. -->
+          <p class="porto__agora" id="porto-agora" aria-hidden="true"><b>1</b><span></span></p>
+          <div class="porto__barra" aria-hidden="true"><i id="porto-barra"></i></div>
+        </div>
 
-        <div class="porto__painel">
           <!-- Etapas do embarque: cada uma "acende" na sua vez -->
           <ol class="embarque" id="etapas-embarque">
             <li><strong>Booking confirmado</strong><span>Espaço reservado no navio com o armador.</span></li>
@@ -2082,7 +2134,7 @@
             </ul>
             <button class="botao botao--secundario" type="button" id="repetir-embarque">Ver o embarque de novo</button>
           </div>
-        </div>
+        </div><!-- /porto__grade -->
         <p class="nota-ficticia">Embarque ilustrativo, com navio e dados fictícios.</p>
       </div>
     </section>
@@ -2195,6 +2247,9 @@
             </dl>
             <div class="conteiner">
               <p id="sim-conteiner-texto"></p>
+              <p class="frota__dica" id="sim-frota-dica">Escolha um contêiner para ver as posições</p>
+              <div class="frota" id="sim-frota" role="group" aria-label="Contêineres do pedido"></div>
+              <p class="detalhe-conteiner" id="sim-detalhe"></p>
               <div class="conteineres" id="sim-conteineres" aria-hidden="true"></div>
             </div>
             <p class="alerta" id="sim-alerta" hidden></p>
@@ -2890,36 +2945,25 @@
       document.getElementById('sim-resumo').textContent =
         t('{kg} kg por mês de {produto}').replace('{kg}', formatar(kg)).replace('{produto}', t(nomeProduto));
 
-      // Contêineres: desenha até 3; acima disso mostra "+ N"
+      // v8: contêineres. Mostra TODOS como miniaturas (a frota) e o desenho detalhado de um deles.
       const texto = document.getElementById('sim-conteiner-texto');
       texto.innerHTML = '';
       const forte = document.createElement('strong');
-      forte.textContent = conteineres === 1
-        ? t('{p} de 10 posições').replace('{p}', paletes)
-        : t('{c} contêineres').replace('{c}', conteineres);
-      texto.append(t('Contêiner de 20 pés') + ': ', forte);
-
-      const area = document.getElementById('sim-conteineres');
-      const desenhar = Math.min(conteineres, 3);
-      let restantes = paletes;
-      area.replaceChildren();
-      for (let c = 0; c < desenhar; c++) {
-        const caixa = document.createElement('div');
-        caixa.className = 'caixa-conteiner';
-        for (let i = 0; i < POSICOES_CONTEINER; i++) {
-          const pos = document.createElement('span');
-          pos.className = 'posicao';
-          if (restantes > 0) { pos.classList.add('cheia'); pos.style.setProperty('--n', i); restantes--; }
-          caixa.append(pos);
-        }
-        area.append(caixa);
+      const sobra = paletes - (conteineres - 1) * POSICOES_CONTEINER;   // paletes no último contêiner
+      if (conteineres === 1) {
+        forte.textContent = t('{p} de 10 posições').replace('{p}', paletes);
+        texto.append(t('Contêiner de 20 pés') + ': ', forte);
+      } else {
+        forte.textContent = t('{c} contêineres').replace('{c}', conteineres);
+        const resto = sobra === POSICOES_CONTEINER
+          ? t('todos cheios')
+          : t('{n} cheios e o último com {p} de 10 posições').replace('{n}', conteineres - 1).replace('{p}', sobra);
+        texto.append(t('Contêiner de 20 pés') + ': ', forte, ' (' + resto + ')');
       }
-      if (conteineres > 3) {
-        const mais = document.createElement('p');
-        mais.className = 'conteineres__mais';
-        mais.textContent = t('+ {n} contêineres').replace('{n}', conteineres - 3);
-        area.append(mais);
-      }
+      // Se o número de contêineres mudou, volta a mostrar o último (o que pode estar incompleto)
+      if (conteineres !== frotaTotal) { frotaEscolhido = conteineres - 1; frotaTotal = conteineres; }
+      frotaPaletes = paletes;
+      desenharFrota();
 
       const alerta = document.getElementById('sim-alerta');
       alerta.hidden = !bloqueado;
@@ -2927,6 +2971,67 @@
 
       simulacao = { id, nomeProduto, linha: log.linha, kg, paletes, destino, bloqueado };
     }
+    // ---------- v8: frota de contêineres ----------
+    let frotaTotal = 0, frotaEscolhido = 0, frotaPaletes = 0;
+    // quantos paletes vão no contêiner de número i (0 = primeiro)
+    const paletesNo = (i) => Math.min(POSICOES_CONTEINER, Math.max(0, frotaPaletes - i * POSICOES_CONTEINER));
+    function desenharFrota() {
+      const frota = document.getElementById('sim-frota');
+      const varios = frotaTotal > 1;
+      frota.hidden = !varios;
+      document.getElementById('sim-frota-dica').hidden = !varios;
+      frota.replaceChildren();
+      if (varios) {
+        for (let i = 0; i < frotaTotal; i++) {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.style.setProperty('--cheio', paletesNo(i) / POSICOES_CONTEINER);
+          b.style.setProperty('--n', i);
+          b.setAttribute('aria-label', t('Contêiner {i} de {c}: {p} de 10 posições').replace('{i}', i + 1).replace('{c}', frotaTotal).replace('{p}', paletesNo(i)));
+          b.setAttribute('aria-pressed', String(i === frotaEscolhido));
+          // "tabindex móvel": só o escolhido entra no Tab; as setas andam entre eles
+          b.tabIndex = i === frotaEscolhido ? 0 : -1;
+          b.addEventListener('click', () => escolherConteiner(i));
+          frota.append(b);
+        }
+      }
+      desenharDetalhe();
+    }
+    function escolherConteiner(i, focar) {
+      frotaEscolhido = i;
+      [...document.getElementById('sim-frota').children].forEach((b, k) => {
+        b.setAttribute('aria-pressed', String(k === i));
+        b.tabIndex = k === i ? 0 : -1;
+        if (k === i && focar) b.focus();
+      });
+      desenharDetalhe();
+    }
+    document.getElementById('sim-frota').addEventListener('keydown', (e) => {
+      const passo = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+      let alvo = passo ? frotaEscolhido + passo : e.key === 'Home' ? 0 : e.key === 'End' ? frotaTotal - 1 : null;
+      if (alvo === null) return;
+      e.preventDefault();
+      alvo = (alvo + frotaTotal) % frotaTotal;
+      escolherConteiner(alvo, true);
+    });
+    // Desenho grande do contêiner escolhido: 10 posições (5 x 2), as ocupadas em Trigo
+    function desenharDetalhe() {
+      const cheias = paletesNo(frotaEscolhido);
+      document.getElementById('sim-detalhe').textContent = frotaTotal > 1
+        ? t('Contêiner {i} de {c}: {p} de 10 posições').replace('{i}', frotaEscolhido + 1).replace('{c}', frotaTotal).replace('{p}', cheias)
+        : '';
+      const area = document.getElementById('sim-conteineres');
+      const caixa = document.createElement('div');
+      caixa.className = 'caixa-conteiner';
+      for (let i = 0; i < POSICOES_CONTEINER; i++) {
+        const pos = document.createElement('span');
+        pos.className = 'posicao';
+        if (i < cheias) { pos.classList.add('cheia'); pos.style.setProperty('--n', i); }
+        caixa.append(pos);
+      }
+      area.replaceChildren(caixa);
+    }
+
     // Atualiza o texto de um número com um leve "piscar" só quando ele muda
     function mostrar(id, valor) {
       const el = document.getElementById(id);
@@ -3011,7 +3116,20 @@
         li.classList.toggle('atual', i === passo - 1 && passo < 6);
       });
       documentos.forEach((li) => li.classList.toggle('ok', Number(li.dataset.passo) <= passo));
+      passoAtual = passo;
+      legendaPorto();
     }
+    // v8: legenda e barra de progresso embaixo do desenho
+    let passoAtual = 1;
+    function legendaPorto() {
+      const n = Math.min(passoAtual, 6);
+      const legenda = document.getElementById('porto-agora');
+      legenda.querySelector('b').textContent = passoAtual === 6 ? '✓' : n;
+      // o título vem da própria lista, então já está no idioma escolhido
+      legenda.querySelector('span').textContent = t('Etapa {n} de 6').replace('{n}', n) + ': ' + etapasEmbarque[n - 1].querySelector('strong').textContent;
+      document.getElementById('porto-barra').style.setProperty('--feito', n / 6);
+    }
+    legendaPorto();
     function embarcar() {
       relogios.forEach(clearTimeout);
       relogios = [];
@@ -3147,6 +3265,7 @@
       // Refaz o que o JavaScript escreveu na tela
       filtrarCatalogo();
       simular();
+      legendaPorto();
       if (ultimoLote && !resultadoLote.hidden) rastrear(ultimoLote);
       if (erroLote.textContent) erroLote.textContent = rastrear(campoLote.value);
       if (tentouEnviar) regras.forEach(conferir);

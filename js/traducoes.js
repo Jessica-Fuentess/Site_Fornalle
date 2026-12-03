@@ -322,6 +322,13 @@
     ['{p} de 10 posições', '{p} of 10 slots', '{p} de 10 posiciones'],
     ['{c} contêineres', '{c} containers', '{c} contenedores'],
     ['+ {n} contêineres', '+ {n} containers', '+ {n} contenedores'],
+    // v8: frota de contêineres e legenda do embarque
+    ['todos cheios', 'all full', 'todos llenos'],
+    ['{n} cheios e o último com {p} de 10 posições', '{n} full and the last one with {p} of 10 slots', '{n} llenos y el último con {p} de 10 posiciones'],
+    ['Contêiner {i} de {c}: {p} de 10 posições', 'Container {i} of {c}: {p} of 10 slots', 'Contenedor {i} de {c}: {p} de 10 posiciones'],
+    ['Escolha um contêiner para ver as posições', 'Pick a container to see its slots', 'Elige un contenedor para ver sus posiciones'],
+    ['Contêineres do pedido', 'Containers in this order', 'Contenedores del pedido'],
+    ['Etapa {n} de 6', 'Step {n} of 6', 'Etapa {n} de 6'],
     ['Pães frescos têm validade de até 15 dias e não entram na exportação. Para exportar, escolha biscoitos ou massas secas.', 'Fresh bread lasts up to 15 days and is not exported. To export, choose biscuits or dry pasta.', 'Los panes frescos duran hasta 15 días y no se exportan. Para exportar, elija galletas o pastas secas.'],
     ['Levar para o pedido de orçamento', 'Use in a quote request', 'Llevar al pedido de cotización'],
     ['Estimativa de demonstração, com dados fictícios. Contêiner de 20 pés com 10 posições de palete, sem empilhar.', 'Demo estimate with fictitious data. 20-foot container with 10 pallet slots, no stacking.', 'Estimación de demostración, con datos ficticios. Contenedor de 20 pies con 10 posiciones de pallet, sin apilar.'],
