@@ -481,28 +481,47 @@
        ========================================================= */
     .publico-secao { padding-block: var(--secao); overflow: hidden; }
     .esteira {
-      /* Bordas esfumadas: os cartões "somem" suavemente nas laterais */
-      -webkit-mask-image: linear-gradient(to right, transparent, #000 6%, #000 94%, transparent);
-              mask-image: linear-gradient(to right, transparent, #000 6%, #000 94%, transparent);
+      /* Bordas esfumadas: os cartões "somem" suavemente nas laterais (faixa estreita, para não "cortar" o 1º cartão) */
+      -webkit-mask-image: linear-gradient(to right, transparent, #000 3%, #000 97%, transparent);
+              mask-image: linear-gradient(to right, transparent, #000 3%, #000 97%, transparent);
     }
-    .esteira__trilho { display: flex; gap: 16px; width: max-content; padding-block: 4px; animation: esteira 45s linear infinite; }
-    .esteira:hover .esteira__trilho { animation-play-state: paused; }
+    /* v10: o JavaScript mede um grupo de cartões e coloca cópias suficientes para cobrir a tela inteira.
+       --passo = largura de um grupo + o espaço entre grupos; a animação anda exatamente isso e recomeça,
+       então nunca sobra espaço em branco. --tempo é calculado para a mesma velocidade em qualquer tela.
+       O padding da esquerda alinha o 1º cartão com o título, para ele começar inteiro. */
+    .esteira__trilho {
+      display: flex; gap: 16px; width: max-content; padding: 6px 0 10px calc(max(0px, (100vw - var(--largura-max)) / 2) + var(--gutter));
+      animation: esteira var(--tempo, 30s) linear infinite;
+    }
+    /* v10: a esteira só começa a andar quando a seção aparece na tela (classe .rodando, via JavaScript),
+       então o 1º cartão é visto inteiro, alinhado com o título. Fora da tela ela para (economiza bateria). */
+    .esteira .esteira__trilho { animation-play-state: paused; }
+    .esteira.rodando .esteira__trilho { animation-play-state: running; }
+    .esteira.rodando:hover .esteira__trilho { animation-play-state: paused; }
     /* Teclado: a faixa para de vez e vira rolagem lateral, para o cartão focado aparecer inteiro */
     .esteira:focus-within { overflow-x: auto; }
     .esteira:focus-within .esteira__trilho { animation: none; }
-    @keyframes esteira { to { transform: translateX(calc(-50% - 8px)); } }   /* -8px = metade do espaço entre os grupos */
+    @keyframes esteira { to { transform: translateX(calc(var(--passo, 50%) * -1)); } }
     .esteira__grupo { display: flex; gap: 16px; }
 
+    /* v10: cartão em foto inteira, com o texto por cima de um degradê escuro (estilo "capa").
+       Sem foto (ex.: internet lenta), o fundo Casca mantém o texto legível. */
     .publico {
-      flex: none; width: 230px;
-      background: var(--cartao); border: 1px solid var(--linha); border-radius: var(--raio);
-      overflow: hidden;
+      position: relative; flex: none; width: 240px; aspect-ratio: 4 / 5;
+      border-radius: var(--raio); overflow: hidden; background: var(--casca);
+      box-shadow: 0 10px 24px -12px rgba(43, 27, 18, .45);
     }
-    .publico__foto { aspect-ratio: 4 / 3; overflow: hidden; background: var(--massa); }
+    .publico__foto { position: absolute; inset: 0; }
     .publico__foto img { width: 100%; height: 100%; object-fit: cover; }
-    .publico div:last-child { padding: 14px 16px 18px; }
-    .publico h3 { font-size: 1.02rem; }
-    .publico p { margin-top: 4px; color: var(--texto-suave); font-size: .9rem; line-height: 1.5; }
+    .publico div:last-child {
+      position: absolute; inset: auto 0 0 0; padding: 56px 18px 18px; color: var(--farinha);
+      background: linear-gradient(to top, rgba(43, 27, 18, .92) 0%, rgba(43, 27, 18, .78) 55%, rgba(43, 27, 18, 0) 100%);
+      pointer-events: none;   /* o toque passa para a foto, que abre ampliada */
+    }
+    /* filete Trigo acima do título: amarra o cartão à paleta da marca */
+    .publico h3 { font-size: 1.08rem; color: var(--farinha); }
+    .publico h3::before { content: ""; display: block; width: 28px; height: 3px; border-radius: 2px; background: var(--trigo); margin-bottom: 10px; }
+    .publico p { margin-top: 6px; color: #E9E1D6; font-size: .88rem; line-height: 1.45; }
 
     /* =========================================================
        13. PEÇA UM ORÇAMENTO
@@ -672,6 +691,7 @@
 
       .processo__grade { display: grid; grid-template-columns: 4fr 7fr; gap: 64px; align-items: start; }
       .processo__grade .secao__cabecalho { position: sticky; top: 120px; }
+      .publico { width: 280px; }   /* v10: cartões de "Para quem" um pouco maiores no computador */
 
       .orcamento__grade { grid-template-columns: 1.7fr 1fr; gap: 64px; }
     }
@@ -2620,10 +2640,40 @@
     // ---------- 4. Esteira "Para quem": duplica os cartões ----------
     // A cópia fica escondida do leitor de tela (aria-hidden) e fora da ordem do Tab (inert).
     const grupoOriginal = document.querySelector('.esteira__grupo');
-    const copia = grupoOriginal.cloneNode(true);
-    copia.setAttribute('aria-hidden', 'true');
-    copia.inert = true;
-    grupoOriginal.after(copia);
+    // v10: quantas cópias forem necessárias para cobrir a tela (antes era só 1, e no computador
+    // sobrava um espaço em branco no fim). Refaz a conta quando a largura da tela muda.
+    const trilhoEsteira = grupoOriginal.parentElement;
+    const VELOCIDADE = 45;   // pixels por segundo (antes era cerca de 24)
+    let larguraEsteira = 0;
+    function montarEsteira() {
+      if (window.innerWidth === larguraEsteira) return;
+      larguraEsteira = window.innerWidth;
+      trilhoEsteira.querySelectorAll('.esteira__grupo[aria-hidden]').forEach((c) => c.remove());
+      const espaco = parseFloat(getComputedStyle(trilhoEsteira).columnGap) || 16;
+      const passo = grupoOriginal.getBoundingClientRect().width + espaco;
+      const copias = Math.ceil(window.innerWidth / passo) + 1;
+      for (let i = 0; i < copias; i++) {
+        const copia = grupoOriginal.cloneNode(true);
+        copia.setAttribute('aria-hidden', 'true');
+        copia.inert = true;
+        trilhoEsteira.append(copia);
+      }
+      trilhoEsteira.style.setProperty('--passo', passo + 'px');
+      trilhoEsteira.style.setProperty('--tempo', (passo / VELOCIDADE).toFixed(1) + 's');
+    }
+    montarEsteira();
+    const esteira = trilhoEsteira.parentElement;
+    if ('IntersectionObserver' in window) {
+      let jaComecou = false;
+      new IntersectionObserver(([e]) => {
+        if (!e.isIntersecting) { esteira.classList.remove('rodando'); return; }
+        // na primeira vez, espera 1 segundo parada: dá tempo de ver o 1º cartão inteiro
+        setTimeout(() => esteira.classList.add('rodando'), jaComecou ? 0 : 1000);
+        jaComecou = true;
+      }, { threshold: 0.4 }).observe(esteira);
+    } else esteira.classList.add('rodando');
+    let esperaEsteira;
+    window.addEventListener('resize', () => { clearTimeout(esperaEsteira); esperaEsteira = setTimeout(montarEsteira, 200); });
 
     // ---------- 5. Ampliar foto ao clicar ----------
     const visor = document.getElementById('visor');
