@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<!--
+  Fornalle | "Como este site foi feito" (bastidores do projeto)
+  Autora: Jéssica Fuentes
+
+  Página de estudo de caso: explica as decisões de design, acessibilidade,
+  desempenho e como cada recurso interativo do site foi programado.
+  HTML e CSS puros; o único JavaScript marca o item do sumário que está na tela.
+-->
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Como este site foi feito | Fornalle, projeto de portfólio</title>
+  <meta name="description" content="Bastidores do site da Fornalle: decisões de design, acessibilidade, desempenho e como cada recurso foi feito em HTML, CSS e JavaScript puros.">
+  <meta name="theme-color" content="#F8F7F4">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="pt_BR">
+  <meta property="og:title" content="Como este site foi feito | Fornalle">
+  <meta property="og:description" content="Decisões de design, acessibilidade e código do site de portfólio da Fornalle.">
+  <meta property="og:image" content="https://images.unsplash.com/photo-1555507036-ab1f4038808a?w=1200&h=630&fit=crop&q=80">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='10' fill='%23B93A16'/%3E%3Cpath d='M13 9.5v17M13 9.5h10M13 17.5h7.5' fill='none' stroke='%23F8F7F4' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500..800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    /* Mesmos tokens do site principal */
+    :root {
+      --farinha: #F8F7F4; --cartao: #FFFFFF; --linha: #E7E1D8; --casca: #2B1B12; --texto-suave: #6B5B4F;
+      --brasa: #B93A16; --oliva: #21392D; --trigo: #E9B44C; --massa: #EFE9DF;
+      --fonte: "Plus Jakarta Sans", "Segoe UI", system-ui, sans-serif;
+      --fonte-titulo: "Archivo", "Segoe UI", system-ui, sans-serif;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 24px; }
+    body { margin: 0; font-family: var(--fonte); font-size: 16px; line-height: 1.7; color: var(--casca); background: var(--farinha); -webkit-font-smoothing: antialiased; }
+    h1, h2, h3 { font-family: var(--fonte-titulo); margin: 0; line-height: 1.12; }
+    h1 { font-stretch: 118%; font-weight: 700; font-size: clamp(2rem, 1.3rem + 3vw, 3.4rem); letter-spacing: -0.02em; max-width: 16ch; }
+    h2 { font-stretch: 114%; font-weight: 700; font-size: clamp(1.4rem, 1.1rem + 1.2vw, 1.9rem); margin-bottom: 14px; }
+    h3 { font-size: 1.05rem; font-weight: 600; font-stretch: 106%; margin: 28px 0 6px; }
+    p { margin: 0 0 14px; }
+    a { color: var(--brasa); text-underline-offset: 3px; }
+    :focus-visible { outline: 2px solid var(--brasa); outline-offset: 3px; border-radius: 6px; }
+    code { font-family: ui-monospace, "Cascadia Code", Consolas, monospace; font-size: .86em; background: var(--massa); padding: 1px 6px; border-radius: 5px; }
+    pre { margin: 10px 0 18px; padding: 14px 16px; border-radius: 12px; background: var(--casca); color: #F3E9DC; font-size: .8rem; line-height: 1.6; overflow-x: auto; }
+    pre code { background: none; padding: 0; font-size: inherit; }
+    pre .c { color: #B9A792; }   /* comentário dentro do código */
+    .container { max-width: 1120px; margin-inline: auto; padding-inline: 20px; }
+
+    .topo { border-bottom: 1px solid var(--linha); }
+    .topo .container { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 64px; }
+    .logo { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; color: var(--casca); font-family: var(--fonte-titulo); font-stretch: 118%; font-weight: 700; font-size: 1.1rem; }
+    .voltar { font-weight: 600; font-size: .92rem; text-decoration: none; display: inline-flex; align-items: center; min-height: 44px; }
+    /* Telas de toque: itens do sumário com 44 px de altura */
+    @media (pointer: coarse) { .sumario a { min-height: 44px; display: flex; align-items: center; } }
+    .voltar:hover { text-decoration: underline; }
+
+    .abertura { padding: 48px 0 36px; }
+    .abertura p { color: var(--texto-suave); max-width: 40rem; margin-top: 16px; font-size: 1.05rem; }
+    .ficha { display: flex; flex-wrap: wrap; gap: 8px; margin: 22px 0 0; padding: 0; list-style: none; }
+    .ficha li { font-size: .82rem; font-weight: 600; padding: 4px 12px; border-radius: 999px; background: var(--cartao); border: 1px solid var(--linha); }
+
+    /* Layout: sumário à esquerda (só no desktop) e texto com largura de leitura */
+    .grade { display: grid; gap: 32px; padding-bottom: 64px; }
+    .sumario ol { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+    .sumario a { display: block; text-decoration: none; color: var(--texto-suave); font-size: .88rem; padding: 4px 12px; border-radius: 999px; border: 1px solid var(--linha); background: var(--cartao); }
+    .sumario a:hover, .sumario a[aria-current="true"] { color: var(--casca); border-color: var(--casca); }
+    .texto { min-width: 0; max-width: 44rem; }
+    .texto > section { padding: 28px 0; border-top: 1px solid var(--linha); }
+    .texto > section:first-child { border-top: 0; padding-top: 0; }
+    .texto ul { padding-left: 1.2em; margin: 0 0 14px; }
+    .texto li { margin-bottom: 6px; }
+
+    /* Amostras da paleta */
+    .paleta { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin: 16px 0 10px; padding: 0; list-style: none; }
+    .texto .paleta { padding: 0; }
+    .paleta li { margin: 0; background: var(--cartao); border: 1px solid var(--linha); border-radius: 14px; padding: 8px; font-size: .82rem; line-height: 1.4; }
+    .paleta i { display: block; height: 44px; border-radius: 9px; margin-bottom: 8px; border: 1px solid rgba(43, 27, 18, .08); }
+    .paleta b { display: block; }
+    .paleta span { color: var(--texto-suave); }
+
+    .tipos { display: grid; gap: 10px; margin: 14px 0; }
+    .tipo { background: var(--cartao); border: 1px solid var(--linha); border-radius: 14px; padding: 16px 18px; }
+    .tipo .amostra-titulo { font-family: var(--fonte-titulo); font-stretch: 118%; font-weight: 700; font-size: 1.8rem; line-height: 1.1; }
+    .tipo .amostra-texto { font-size: 1.1rem; }
+    .tipo small { display: block; color: var(--texto-suave); margin-top: 4px; }
+
+    .recurso { background: var(--cartao); border: 1px solid var(--linha); border-radius: 16px; padding: 18px 20px 6px; margin: 16px 0; }
+    .recurso h3 { margin-top: 0; }
+    .recurso .onde { font-size: .82rem; color: var(--texto-suave); margin-bottom: 10px; }
+
+    .aviso { display: inline-block; font-size: .8rem; font-weight: 600; padding: 3px 10px; border-radius: 999px; background: #F6E3D9; color: #962D10; }
+    .rodape { padding: 24px 0 40px; border-top: 1px solid var(--linha); font-size: .82rem; color: var(--texto-suave); }
+
+    @media (min-width: 960px) {
+      .grade { grid-template-columns: 220px 1fr; gap: 56px; }
+      .sumario { position: sticky; top: 24px; align-self: start; }
+      .sumario ol { flex-direction: column; gap: 2px; }
+      .sumario a { border: 0; background: none; padding: 5px 0 5px 14px; border-left: 2px solid var(--linha); border-radius: 0; }
+      .sumario a:hover, .sumario a[aria-current="true"] { border-left-color: var(--brasa); }
+    }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  </style>
+</head>
+<body>
+  <header class="topo">
+    <div class="container">
+      <a class="logo" href="index.html">
+        <svg width="30" height="30" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#B93A16"/><path d="M13 9.5v17M13 9.5h10M13 17.5h7.5" fill="none" stroke="#F8F7F4" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Fornalle
+      </a>
+      <a class="voltar" href="index.html">Voltar ao site</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="abertura">
+      <h1>Como este site foi feito</h1>
+      <p>A Fornalle é uma indústria de alimentos fictícia que criei para praticar um site completo, do design aos recursos interativos. Aqui conto as decisões que tomei e como cada parte funciona por dentro.</p>
+      <ul class="ficha" aria-label="Ficha técnica">
+        <li>HTML, CSS e JavaScript puros</li>
+        <li>Sem bibliotecas</li>
+        <li>Mobile first</li>
+        <li>Dados fictícios</li>
+      </ul>
+    </div>
+
+    <div class="grade">
+      <nav class="sumario" aria-label="Nesta página">
+        <ol>
+          <li><a href="#ideia">A ideia</a></li>
+          <li><a href="#cores">Cores</a></li>
+          <li><a href="#tipografia">Tipografia</a></li>
+          <li><a href="#estrutura">Estrutura</a></li>
+          <li><a href="#recursos">Recursos interativos</a></li>
+          <li><a href="#movimento">Movimento</a></li>
+          <li><a href="#acessibilidade">Acessibilidade</a></li>
+          <li><a href="#desempenho">Desempenho e SEO</a></li>
+          <li><a href="#dados">Dados e fontes</a></li>
+        </ol>
+      </nav>
+
+      <div class="texto">
+        <section id="ideia" aria-labelledby="ideia-t">
+          <h2 id="ideia-t">A ideia</h2>
+          <p>Indústrias de alimentos que vendem para outras empresas costumam ter sites que só mostram fotos. Quem compra para um supermercado ou distribuidor quer outra coisa: saber o que a fábrica produz, em que embalagem, com qual validade, quanto cabe num palete e em quanto tempo chega.</p>
+          <p>Por isso o site responde a essas perguntas com ferramentas: um catálogo com filtros, um simulador de pedido, um rastreio de lote e um mapa de atendimento. Esses recursos também mostram o que eu sei fazer com dados, que é o foco da minha carreira, e vêm dos meus 18 anos em comércio exterior e logística.</p>
+        </section>
+
+        <section id="cores" aria-labelledby="cores-t">
+          <h2 id="cores-t">Cores</h2>
+          <p>A paleta saiu do próprio forno: a farinha, a casca do pão, a brasa e o trigo. O fundo é um branco levemente quente, para o site parecer delicado e não "de supermercado".</p>
+          <ul class="paleta">
+            <li><i style="background:#F8F7F4"></i><b>Farinha</b><span>#F8F7F4, fundo</span></li>
+            <li><i style="background:#2B1B12"></i><b>Casca</b><span>#2B1B12, textos</span></li>
+            <li><i style="background:#B93A16"></i><b>Brasa</b><span>#B93A16, botões e destaques</span></li>
+            <li><i style="background:#21392D"></i><b>Oliva</b><span>#21392D, faixas escuras</span></li>
+            <li><i style="background:#E9B44C"></i><b>Trigo</b><span>#E9B44C, detalhes</span></li>
+            <li><i style="background:#EFE9DF"></i><b>Massa</b><span>#EFE9DF, seções alternadas</span></li>
+          </ul>
+          <p>Todas as combinações de texto passam no contraste mínimo da WCAG (4,5:1). A brasa sobre a farinha, por exemplo, dá cerca de 5,3:1. O trigo nunca é usado para texto sobre fundo claro, só sobre o oliva.</p>
+          <p>No painel de dados, as cores dos quatro canais de venda foram testadas para daltonismo com um validador que mede a distância entre as cores em três tipos de daltonismo. Cada canal mantém a mesma cor em qualquer filtro.</p>
+        </section>
+
+        <section id="tipografia" aria-labelledby="tipografia-t">
+          <h2 id="tipografia-t">Tipografia</h2>
+          <div class="tipos">
+            <div class="tipo"><span class="amostra-titulo">Archivo expandida</span><small>Títulos, com largura em 118%. Lembra embalagem e letreiro de fábrica.</small></div>
+            <div class="tipo"><span class="amostra-texto">Plus Jakarta Sans</span><small>Textos e formulários. Redonda e fácil de ler em telas pequenas.</small></div>
+          </div>
+          <p>A Archivo é uma fonte variável: um único arquivo traz todas as larguras e pesos, e eu ajusto com <code>font-stretch</code> e <code>font-weight</code>. Os tamanhos usam <code>clamp()</code>, que cresce com a tela sem precisar de várias regras de media query.</p>
+          <pre tabindex="0"><code><span class="c">/* mínimo, ideal (acompanha a largura da tela), máximo */</span>
+h2 { font-size: clamp(1.7rem, 1.2rem + 2vw, 2.6rem); }</code></pre>
+        </section>
+
+        <section id="estrutura" aria-labelledby="estrutura-t">
+          <h2 id="estrutura-t">Estrutura</h2>
+          <p>O site é uma página só, organizada na ordem em que um comprador pensa: o que a Fornalle faz, o que produz, como garante a qualidade, para onde entrega e como fazer um pedido. O painel de dados e esta página ficam separados porque são para quem quer ir mais fundo.</p>
+          <ul>
+            <li><strong>Para o cliente:</strong> produtos, catálogo com fichas técnicas em PDF, marca própria, como produzimos, qualidade, rastreio de lote, calendário sazonal, mapa, embarque no porto, simulador e pedido de orçamento.</li>
+            <li><strong>Para recrutadores:</strong> a faixa de números, o <a href="painel.html">painel de dados</a> e esta página.</li>
+          </ul>
+          <p>O CSS foi escrito "mobile first": as regras base são para o celular e as telas maiores ganham ajustes com <code>@media (min-width: …)</code>. Cada bloco do código tem um comentário com o número da seção, para facilitar a manutenção.</p>
+        </section>
+
+        <section id="recursos" aria-labelledby="recursos-t">
+          <h2 id="recursos-t">Recursos interativos</h2>
+          <p>Nenhum recurso usa biblioteca. Cada um é uma função pequena que lê dados de atributos <code>data-*</code> no HTML ou de uma tabela no JavaScript.</p>
+
+          <article class="recurso">
+            <h3>Catálogo com filtros</h3>
+            <p class="onde">Seção "Catálogo" do site</p>
+            <p>Cada produto guarda seus atributos no HTML. O filtro compara a escolha do usuário com esses atributos e esconde o que não combina, como a segmentação de um relatório de Power BI. Um contador avisa quantos itens sobraram, e leitores de tela ouvem o número por causa do <code>aria-live</code>.</p>
+            <pre tabindex="0"><code>&lt;li class="item" data-canais="varejo atacado exportacao" data-validade="180"&gt;
+
+<span class="c">// mostra o item só se ele passa em todos os filtros escolhidos</span>
+const passa = (!canal || item.dataset.canais.includes(canal))
+           &amp;&amp; (!validade || faixaValidade(item.dataset.validade) === validade);
+item.hidden = !passa;</code></pre>
+            <p>As 13 fichas técnicas em PDF foram geradas com um script em Python (biblioteca reportlab) a partir de um arquivo JSON com os produtos, e todas levam a marca "documento fictício".</p>
+          </article>
+
+          <article class="recurso">
+            <h3>Rastreie seu lote</h3>
+            <p class="onde">Seção "Rastreie seu lote"</p>
+            <p>O código do lote segue o padrão <code>FN-AAMMDD-L</code>: data de fabricação e linha de produção. Uma expressão regular confere o formato, e depois o código verifica se a data existe e não está no futuro.</p>
+            <pre tabindex="0"><code>const partes = codigo.match(/^FN-(\d{2})(\d{2})(\d{2})-([ABC])$/);
+<span class="c">// o mesmo código sempre gera o mesmo laudo: os números vêm de uma
+// "semente" calculada a partir do texto, e não de Math.random()</span>
+const s = semente(codigo);
+const umidade = variacao(s, 1, 11.5, 13.5);</code></pre>
+            <p>Não existe banco de dados: o laudo é calculado na hora, mas é sempre igual para o mesmo lote. Isso imita o comportamento de um sistema real sem precisar de servidor.</p>
+          </article>
+
+          <article class="recurso">
+            <h3>Simulador de pedido</h3>
+            <p class="onde">Seção "Simulador"</p>
+            <p>É a parte que mais vem da minha experiência em logística. Para cada produto há uma tabela com o peso da caixa e quantas caixas cabem num palete. A partir da quantidade, o simulador calcula paletes, peso bruto, quantos contêineres de 20 pés seriam necessários e o prazo de entrega por região.</p>
+            <pre tabindex="0"><code>const paletes = Math.ceil(caixas / LOGISTICA[sku].caixasPorPalete);
+<span class="c">// peso bruto: produto + 8% de embalagem + 25 kg de cada palete</span>
+const pesoBruto = kgProduto * 1.08 + paletes * 25;
+const conteineres = Math.ceil(paletes / POSICOES_CONTEINER);</code></pre>
+            <p>O simulador também conhece regras de negócio: pão fresco não é exportado, e o prazo de exportação é contado em dias corridos. No fim, o botão leva tudo para o formulário de orçamento já preenchido.</p>
+          </article>
+
+          <article class="recurso">
+            <h3>Mapa de distribuição</h3>
+            <p class="onde">Seção "Mapa"</p>
+            <p>O mapa é um SVG feito por mim, sem Google Maps. Usei um script em Python para ler os contornos públicos dos estados (IBGE) e dos países (Natural Earth), projetar as coordenadas num plano e simplificar as linhas com o algoritmo de Douglas–Peucker, que tira pontos que não mudam o desenho. O arquivo final ficou bem leve.</p>
+            <p>Cada estado, rota e ponto tem um <code>data-regiao</code>. Passar o mouse ou o foco do teclado num nome da lista acende a região no mapa, e o contrário também funciona.</p>
+          </article>
+
+          <article class="recurso">
+            <h3>Embarque no Porto de Santos</h3>
+            <p class="onde">Seção "Do Porto de Santos para a América Latina"</p>
+            <p>Uma linha do tempo simples: a cada etapa, o JavaScript troca uma classe na cena (<code>passo-3</code>, <code>passo-4</code>…) e o CSS anima a peça certa: o caminhão entra, o guindaste leva o contêiner e o navio zarpa. Ao mesmo tempo, a lista de documentos de exportação vai sendo marcada.</p>
+            <pre tabindex="0"><code>const DURACAO = [1300, 1300, 2300, 3300, 4300, 0]; <span class="c">// ms por etapa</span>
+DURACAO.forEach((d, i) =&gt; {
+  relogios.push(setTimeout(() =&gt; irPara(i + 1), tempo));
+  tempo += d;
+});</code></pre>
+          </article>
+
+          <article class="recurso">
+            <h3>Site em português, inglês e espanhol</h3>
+            <p class="onde">Botões PT, EN e ES no menu</p>
+            <p>O HTML continua escrito só em português. Um arquivo à parte, <code>js/traducoes.js</code>, tem uma lista com cada frase nos três idiomas, e a chave de cada tradução é a própria frase em português. Na primeira troca, o JavaScript percorre a página com um <code>TreeWalker</code>, guarda o texto original de cada trecho e passa a trocar só o conteúdo.</p>
+            <pre tabindex="0"><code><span class="c">// cada linha do dicionário: [português, inglês, espanhol]</span>
+['Pedir orçamento', 'Request a quote', 'Pedir cotización'],
+
+<span class="c">// sem tradução, o português é mantido: nunca aparece um texto vazio</span>
+const t = (texto) =&gt; (idioma !== 'pt' &amp;&amp; traduzirTexto(texto, idioma)) || texto;</code></pre>
+            <p>Textos que seguem um padrão, como os 48 nomes de mês do calendário, são gerados por regras, e não escritos um a um. A troca também atualiza o <code>lang</code> da página (para o leitor de tela pronunciar certo), o título da aba e o formato dos números (1.234,5 ou 1,234.5). O idioma escolhido fica guardado para a próxima visita. O painel de dados e esta página ficaram só em português.</p>
+          </article>
+
+          <article class="recurso">
+            <h3>Painel "Fornalle em números"</h3>
+            <p class="onde"><a href="painel.html">painel.html</a></p>
+            <p>Um mini dashboard com 24 meses de dados gerados no próprio arquivo, com sazonalidade. Tem filtros de período e canal, quatro indicadores com variação contra o período anterior, três gráficos em SVG com dicas ao passar o mouse, tabela de dados e download em CSV. No fim da página, mostro as mesmas medidas escritas em DAX, como eu faria no Power BI.</p>
+          </article>
+        </section>
+
+        <section id="movimento" aria-labelledby="movimento-t">
+          <h2 id="movimento-t">Movimento</h2>
+          <p>As animações seguem uma regra: devem explicar algo ou responder a uma ação. As seções aparecem suavemente quando entram na tela, usando o <code>IntersectionObserver</code>, que avisa o JavaScript sem precisar ouvir cada rolagem.</p>
+          <pre tabindex="0"><code>const observador = new IntersectionObserver((entradas) =&gt; {
+  entradas.forEach((e) =&gt; {
+    if (e.isIntersecting) { e.target.classList.add('visivel'); observador.unobserve(e.target); }
+  });
+}, { threshold: .15 });</code></pre>
+          <p>Três detalhes foram feitos para reforçar o tema da fábrica:</p>
+          <ul>
+            <li><strong>Farinha caindo:</strong> um <code>canvas</code> desenha partículas bege que descem balançando sobre o título. A animação usa <code>requestAnimationFrame</code> e para sozinha quando a abertura sai da tela ou a aba fica escondida, para não gastar bateria.</li>
+            <li><strong>Linha de produção:</strong> em "Como produzimos", um item anda por uma esteira em SVG conforme os cartões das etapas sobem, e muda de forma: grão, pão, caixa e caminhão. O avanço é calculado pela posição de cada cartão na tela.</li>
+            <li><strong>Cursor de grão:</strong> nas fotos que ampliam, o cursor vira um grão de trigo, desenhado em SVG dentro do próprio CSS, com a lupa padrão como reserva.</li>
+          </ul>
+          <p>Todas as animações usam só <code>transform</code> e <code>opacity</code>, que o navegador processa na placa de vídeo, sem refazer o layout da página. Por isso ficam suaves mesmo no celular.</p>
+          <p>Quem ativa "reduzir movimento" no sistema vê o site sem animações: o CSS tem uma regra <code>prefers-reduced-motion</code>, e o JavaScript pula direto para o estado final (o contêiner já aparece a bordo, por exemplo).</p>
+        </section>
+
+        <section id="acessibilidade" aria-labelledby="acessibilidade-t">
+          <h2 id="acessibilidade-t">Acessibilidade</h2>
+          <ul>
+            <li>HTML semântico: <code>header</code>, <code>nav</code>, <code>main</code>, <code>section</code> com título, listas de verdade e botões de verdade.</li>
+            <li>Link "pular para o conteúdo" e foco visível em todos os elementos clicáveis.</li>
+            <li>Tudo funciona pelo teclado, incluindo os filtros, o mapa e o simulador.</li>
+            <li>Resultados que mudam na tela (catálogo, lote, simulador, indicadores do painel) são anunciados com <code>aria-live</code>.</li>
+            <li>Os gráficos têm uma tabela com os mesmos dados, e a cor nunca é a única forma de informação: o OTIF abaixo da meta também leva um "!".</li>
+            <li>O formulário mostra erros em texto, ligados ao campo com <code>aria-describedby</code>.</li>
+          </ul>
+        </section>
+
+        <section id="desempenho" aria-labelledby="desempenho-t">
+          <h2 id="desempenho-t">Desempenho e SEO</h2>
+          <ul>
+            <li>Sem bibliotecas: o JavaScript inteiro é menor que uma única biblioteca de gráficos.</li>
+            <li>Imagens com <code>loading="lazy"</code>, largura e altura definidas (evita que a página "pule" ao carregar) e na foto principal, versões em tamanhos diferentes com <code>srcset</code>, para o celular baixar uma imagem menor.</li>
+            <li>Fontes com <code>display=swap</code>: o texto aparece na hora com a fonte do sistema e troca quando a fonte chega.</li>
+            <li>Título e descrição pensados para busca, e tags Open Graph para o link aparecer com imagem e resumo quando compartilhado no LinkedIn ou WhatsApp.</li>
+          </ul>
+        </section>
+
+        <section id="dados" aria-labelledby="dados-t">
+          <h2 id="dados-t">Dados e fontes</h2>
+          <p><span class="aviso">Tudo fictício</span></p>
+          <p>A Fornalle, seus números, lotes, laudos, certificações, navios e fichas técnicas foram inventados para este portfólio. Cada seção com dados leva um aviso.</p>
+          <ul>
+            <li>Fotos: Unsplash.</li>
+            <li>Contornos do mapa: IBGE (estados do Brasil) e Natural Earth (países), ambos de domínio público.</li>
+            <li>Fontes: Archivo e Plus Jakarta Sans, do Google Fonts.</li>
+          </ul>
+          <p>Projeto e código: Jéssica Fuentes. <a href="https://github.com/Jessica-Fuentess">GitHub</a> · <a href="https://www.linkedin.com/in/jessica-fuentess/">LinkedIn</a></p>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <footer class="rodape">
+    <div class="container">Fornalle é uma empresa fictícia. Site criado por Jéssica Fuentes para portfólio.</div>
+  </footer>
+
+  <script>
+    // Marca no sumário a seção que está na tela (aria-current), para a pessoa saber onde está.
+    const links = [...document.querySelectorAll('.sumario a')];
+    if ('IntersectionObserver' in window) {
+      const obs = new IntersectionObserver((entradas) => {
+        entradas.forEach((e) => {
+          if (!e.isIntersecting) return;
+          links.forEach((a) => a.setAttribute('aria-current', a.getAttribute('href') === '#' + e.target.id));
+        });
+      }, { rootMargin: '-30% 0px -60% 0px' });
+      document.querySelectorAll('.texto > section').forEach((s) => obs.observe(s));
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<!--
+  Fornalle | Painel "Fornalle em números" (projeto de portfólio)
+  Autora: Jéssica Fuentes
+
+  Mini dashboard em JavaScript puro, sem bibliotecas de gráfico:
+  - os dados (fictícios) são gerados no próprio arquivo, mês a mês;
+  - os gráficos são SVG desenhados por funções simples (barras empilhadas, linha e barras com meta);
+  - filtros de período e canal recalculam indicadores e gráficos, como as segmentações do Power BI;
+  - cada gráfico tem dica ao passar o mouse, legenda, tabela de dados e exportação em CSV.
+  Paleta dos canais validada para daltonismo (contraste e separação entre cores).
+-->
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Painel Fornalle em números | Vendas, produção e OTIF</title>
+  <meta name="description" content="Painel interativo com vendas por canal, produção mensal e OTIF de entrega da Fornalle. Dados fictícios, criados para portfólio.">
+  <meta name="theme-color" content="#21392D">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="pt_BR">
+  <meta property="og:title" content="Painel Fornalle em números">
+  <meta property="og:description" content="Vendas por canal, produção e OTIF de uma indústria de alimentos fictícia, em JavaScript puro.">
+  <meta property="og:image" content="https://images.unsplash.com/photo-1555507036-ab1f4038808a?w=1200&h=630&fit=crop&q=80">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='10' fill='%23B93A16'/%3E%3Cpath d='M13 9.5v17M13 9.5h10M13 17.5h7.5' fill='none' stroke='%23F8F7F4' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500..800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    /* Mesmos tokens do site, para o painel parecer parte dele */
+    :root {
+      --farinha: #F8F7F4; --cartao: #FFFFFF; --linha: #E7E1D8; --casca: #2B1B12; --texto-suave: #6B5B4F;
+      --brasa: #B93A16; --oliva: #21392D; --texto-oliva: #C9D3CC; --trigo: #E9B44C; --massa: #EFE9DF;
+      --fonte: "Plus Jakarta Sans", "Segoe UI", system-ui, sans-serif;
+      --fonte-titulo: "Archivo", "Segoe UI", system-ui, sans-serif;
+      --suave: cubic-bezier(.16, 1, .3, 1);
+      /* Cores dos canais: ordem fixa, cada canal mantém a sua cor em qualquer filtro */
+      --c-supermercados: #C8471B; --c-atacadistas: #2F7BD8; --c-foodservice: #00A07F; --c-exportacao: #E09A00;
+      --serie-unica: #21392D;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; font-family: var(--fonte); font-size: 16px; line-height: 1.6; color: var(--casca); background: var(--farinha); -webkit-font-smoothing: antialiased; }
+    h1, h2, h3 { font-family: var(--fonte-titulo); margin: 0; line-height: 1.1; }
+    h1 { font-stretch: 118%; font-weight: 700; font-size: clamp(1.8rem, 1.2rem + 2.2vw, 2.8rem); letter-spacing: -0.02em; }
+    h2 { font-size: 1.1rem; font-weight: 600; font-stretch: 108%; }
+    p { margin: 0; }
+    a { color: var(--brasa); }
+    :focus-visible { outline: 2px solid var(--brasa); outline-offset: 3px; border-radius: 6px; }
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+    .container { max-width: 1180px; margin-inline: auto; padding-inline: 20px; }
+
+    .topo { border-bottom: 1px solid var(--linha); background: var(--farinha); }
+    .topo .container { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 64px; }
+    .logo { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; color: var(--casca); font-family: var(--fonte-titulo); font-stretch: 118%; font-weight: 700; font-size: 1.1rem; }
+    .voltar { font-weight: 600; font-size: .92rem; text-decoration: none; display: inline-flex; align-items: center; min-height: 44px; }
+    /* Telas de toque: pílulas de filtro e o "ver tabela" com 44 px de altura para o dedo */
+    @media (pointer: coarse) { .opcao span { min-height: 44px; } summary { padding-block: 10px; } }
+    .voltar:hover { text-decoration: underline; text-underline-offset: 4px; }
+
+    .cabeca { padding: 40px 0 8px; }
+    .cabeca p { margin-top: 10px; color: var(--texto-suave); max-width: 40rem; }
+    .aviso { display: inline-block; margin-top: 14px; font-size: .8rem; font-weight: 600; padding: 3px 10px; border-radius: 999px; background: #F6E3D9; color: #962D10; }
+
+    /* Filtros em uma linha, acima dos gráficos */
+    .filtros { display: flex; flex-wrap: wrap; gap: 12px 28px; padding: 18px 0; position: relative; top: 0; z-index: 5; background: rgba(248, 247, 244, .94); backdrop-filter: blur(8px); border-bottom: 1px solid var(--linha); }
+    .filtro { border: 0; margin: 0; padding: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .filtro legend { float: left; font-size: .8rem; font-weight: 600; color: var(--texto-suave); margin-right: 6px; padding: 0; }
+    .opcao input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+    .opcao span { display: inline-flex; align-items: center; gap: 7px; min-height: 36px; padding: 5px 13px; border-radius: 999px; border: 1px solid #CFC6B9; background: var(--cartao); font-size: .86rem; font-weight: 500; cursor: pointer; transition: background-color .2s, color .2s, border-color .2s; }
+    .opcao input:checked + span { background: var(--casca); color: var(--farinha); border-color: var(--casca); }
+    .opcao input:focus-visible + span { outline: 2px solid var(--brasa); outline-offset: 2px; }
+    .opcao i { width: 9px; height: 9px; border-radius: 3px; display: inline-block; }
+
+    /* Indicadores (KPIs) */
+    .kpis { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 24px 0; }
+    .kpi { background: var(--cartao); border: 1px solid var(--linha); border-radius: 16px; padding: 16px 18px; }
+    .kpi dt { font-size: .82rem; color: var(--texto-suave); }
+    .kpi dd { margin: 4px 0 0; font-family: var(--fonte-titulo); font-stretch: 112%; font-weight: 600; font-size: clamp(1.15rem, .9rem + 1.2vw, 1.9rem); font-variant-numeric: tabular-nums; line-height: 1.1; }
+    .kpi .variacao { display: block; margin-top: 6px; font-family: var(--fonte); font-size: .8rem; font-weight: 600; color: var(--texto-suave); }
+    .kpi .variacao.sobe { color: #1F7A4D; }
+    .kpi .variacao.desce { color: var(--brasa); }
+
+    .graficos { display: grid; gap: 16px; }
+    .grafico { background: var(--cartao); border: 1px solid var(--linha); border-radius: 16px; padding: 18px 18px 12px; position: relative; min-width: 0; }
+    .grafico header { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 16px; align-items: baseline; margin-bottom: 8px; }
+    .grafico header p { font-size: .82rem; color: var(--texto-suave); }
+    .legenda { display: flex; flex-wrap: wrap; gap: 4px 14px; list-style: none; margin: 0 0 6px; padding: 0; font-size: .8rem; color: var(--texto-suave); }
+    .legenda li { display: flex; align-items: center; gap: 6px; }
+    .legenda i { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+    .legenda .linha-meta { width: 16px; height: 0; border-top: 2px dashed var(--casca); border-radius: 0; }
+    svg.plot { width: 100%; height: auto; display: block; overflow: visible; }
+    svg.plot text { font-family: var(--fonte); font-size: 11px; fill: var(--texto-suave); }
+    svg.plot .grade line { stroke: var(--linha); }
+    svg.plot .eixo line { stroke: #CFC6B9; }
+    /* Animação de entrada: barras crescem a partir da base */
+    svg.plot rect.barra { transform-box: fill-box; transform-origin: bottom; animation: crescer .7s var(--suave) both; animation-delay: calc(var(--i) * 35ms); }
+    @keyframes crescer { from { transform: scaleY(0); } }
+    svg.plot path.linha-serie { stroke-dasharray: var(--comp); stroke-dashoffset: var(--comp); animation: desenhar 1.2s var(--suave) forwards; }
+    @keyframes desenhar { to { stroke-dashoffset: 0; } }
+    svg.plot .alvo { fill: transparent; cursor: crosshair; }
+    svg.plot .guia { stroke: var(--casca); stroke-width: 1; opacity: 0; }
+    svg.plot .guia.ativa { opacity: .35; }
+
+    /* Dica ao passar o mouse */
+    .dica { position: absolute; z-index: 10; pointer-events: none; min-width: 150px; background: var(--casca); color: var(--farinha); border-radius: 10px; padding: 9px 11px; font-size: .8rem; line-height: 1.45; box-shadow: 0 10px 24px -12px rgba(0,0,0,.5); opacity: 0; transform: translateY(4px); transition: opacity .15s, transform .15s; }
+    .dica.visivel { opacity: 1; transform: none; }
+    .dica strong { display: block; margin-bottom: 3px; }
+    .dica span { display: flex; justify-content: space-between; gap: 14px; }
+    .dica i { width: 8px; height: 8px; border-radius: 2px; display: inline-block; margin-right: 6px; }
+
+    .acoes { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin: 20px 0 0; }
+    .botao { display: inline-flex; align-items: center; gap: 8px; min-height: 42px; padding: 9px 18px; border-radius: 999px; border: 1.5px solid var(--casca); background: transparent; color: var(--casca); font: 600 .9rem var(--fonte); cursor: pointer; transition: background-color .25s, color .25s; }
+    .botao:hover { background: var(--casca); color: var(--farinha); }
+    details { overflow: hidden; margin-top: 16px; background: var(--cartao); border: 1px solid var(--linha); border-radius: 16px; padding: 14px 18px; }
+    summary { cursor: pointer; font-weight: 600; }
+    .tabela-rolagem { overflow-x: auto; position: relative; margin-top: 12px; }
+    table { border-collapse: collapse; width: 100%; font-size: .85rem; font-variant-numeric: tabular-nums; }
+    th, td { text-align: right; padding: 7px 10px; border-bottom: 1px solid var(--linha); white-space: nowrap; }
+    th:first-child, td:first-child { text-align: left; }
+    thead th { color: var(--texto-suave); font-weight: 500; }
+
+    .metodo { padding: 48px 0 64px; }
+    .metodo h2 { font-size: clamp(1.4rem, 1.1rem + 1vw, 1.9rem); font-stretch: 118%; font-weight: 700; margin-bottom: 8px; }
+    .metodo > .container > p { color: var(--texto-suave); max-width: 40rem; }
+    .medidas { display: grid; gap: 14px; margin-top: 22px; }
+    .medida { min-width: 0; background: var(--cartao); border: 1px solid var(--linha); border-radius: 16px; padding: 18px; }
+    .medida h3 { font-size: 1rem; font-weight: 600; }
+    .medida p { font-size: .9rem; color: var(--texto-suave); margin-top: 4px; }
+    pre { margin: 10px 0 0; padding: 12px 14px; border-radius: 10px; background: #2B1B12; color: #F3E9DC; font-size: .78rem; line-height: 1.55; overflow-x: auto; }
+    pre b { color: var(--trigo); font-weight: 600; }
+    .rodape { padding: 24px 0 40px; border-top: 1px solid var(--linha); font-size: .82rem; color: var(--texto-suave); }
+
+    @media (min-width: 768px) {
+      .container { padding-inline: 36px; }
+      .kpis { grid-template-columns: repeat(4, 1fr); }
+      .filtros { position: sticky; }   /* filtros grudados no topo só em telas maiores */
+      .medidas { grid-template-columns: repeat(3, 1fr); }
+    }
+    @media (min-width: 1024px) {
+      .graficos { grid-template-columns: 1.4fr 1fr; }
+      .graficos .largo { grid-column: 1 / -1; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+      svg.plot path.linha-serie { stroke-dashoffset: 0; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topo">
+    <div class="container">
+      <a class="logo" href="index.html">
+        <svg width="30" height="30" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#B93A16"/><path d="M13 9.5v17M13 9.5h10M13 17.5h7.5" fill="none" stroke="#F8F7F4" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Fornalle
+      </a>
+      <a class="voltar" href="index.html#numeros">Voltar ao site</a>
+    </div>
+  </header>
+
+  <main>
+    <div class="container cabeca">
+      <h1>Fornalle em números</h1>
+      <p>Painel de vendas e logística: faturamento por canal, produção mensal e entregas no prazo e completas (OTIF).</p>
+      <span class="aviso">Dados fictícios, gerados para portfólio</span>
+    </div>
+
+    <!-- Filtros: funcionam como as segmentações de um relatório do Power BI -->
+    <form class="filtros" id="filtros" aria-label="Filtros do painel">
+      <div class="container" style="display:flex;flex-wrap:wrap;gap:12px 28px;padding:0">
+        <fieldset class="filtro">
+          <legend>Período</legend>
+          <label class="opcao"><input type="radio" name="periodo" value="6"><span>Últimos 6 meses</span></label>
+          <label class="opcao"><input type="radio" name="periodo" value="12" checked><span>Últimos 12 meses</span></label>
+        </fieldset>
+        <fieldset class="filtro">
+          <legend>Canal</legend>
+          <label class="opcao"><input type="radio" name="canal" value="todos" checked><span>Todos</span></label>
+          <label class="opcao"><input type="radio" name="canal" value="supermercados"><span><i style="background:var(--c-supermercados)"></i>Supermercados</span></label>
+          <label class="opcao"><input type="radio" name="canal" value="atacadistas"><span><i style="background:var(--c-atacadistas)"></i>Atacadistas</span></label>
+          <label class="opcao"><input type="radio" name="canal" value="foodservice"><span><i style="background:var(--c-foodservice)"></i>Food service</span></label>
+          <label class="opcao"><input type="radio" name="canal" value="exportacao"><span><i style="background:var(--c-exportacao)"></i>Exportação</span></label>
+        </fieldset>
+      </div>
+    </form>
+
+    <div class="container">
+      <!-- Indicadores: aria-live anuncia os novos valores quando o filtro muda -->
+      <dl class="kpis" id="kpis" aria-live="polite"></dl>
+
+      <div class="graficos">
+        <section class="grafico largo" aria-labelledby="g1-titulo">
+          <header><h2 id="g1-titulo">Faturamento por canal</h2><p>R$ mil por mês</p></header>
+          <ul class="legenda" id="g1-legenda"></ul>
+          <div id="g1"></div>
+        </section>
+        <section class="grafico" aria-labelledby="g2-titulo">
+          <header><h2 id="g2-titulo">Produção mensal</h2><p>toneladas, fábrica inteira</p></header>
+          <div id="g2"></div>
+        </section>
+        <section class="grafico" aria-labelledby="g3-titulo">
+          <header><h2 id="g3-titulo">OTIF de entrega</h2><p>% de pedidos no prazo e completos</p></header>
+          <ul class="legenda">
+            <li><i style="background:var(--serie-unica)"></i>Na meta</li>
+            <li><i style="background:var(--brasa)"></i>Abaixo da meta (!)</li>
+            <li><i class="linha-meta"></i>Meta 95%</li>
+          </ul>
+          <div id="g3"></div>
+        </section>
+      </div>
+
+      <div class="acoes">
+        <button class="botao" type="button" id="baixar-csv">
+          <svg width="16" height="16" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v9m0 0-3.5-3.5M10 12l3.5-3.5M4 15.5h12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Baixar dados (CSV)
+        </button>
+      </div>
+      <details>
+        <summary>Ver os dados em tabela</summary>
+        <div class="tabela-rolagem"><table id="tabela"></table></div>
+      </details>
+    </div>
+
+    <section class="metodo" aria-labelledby="titulo-metodo">
+      <div class="container">
+        <h2 id="titulo-metodo">Como este painel foi montado</h2>
+        <p>Cada indicador é uma "medida", como no Power BI: uma fórmula aplicada aos dados já filtrados. Abaixo, a mesma conta em JavaScript (usada aqui) e em DAX.</p>
+        <div class="medidas">
+          <article class="medida">
+            <h3>OTIF</h3>
+            <p>Pedidos entregues no prazo e completos, divididos pelo total de pedidos.</p>
+<pre tabindex="0"><b>// JavaScript</b>
+const otif = soma(m =&gt; m.pedidosOk) / soma(m =&gt; m.pedidos);
+
+<b>-- DAX</b>
+OTIF = DIVIDE(
+  CALCULATE(COUNTROWS(Pedidos),
+    Pedidos[NoPrazo] = TRUE(),
+    Pedidos[Completo] = TRUE()),
+  COUNTROWS(Pedidos))</pre>
+          </article>
+          <article class="medida">
+            <h3>Ticket médio</h3>
+            <p>Faturamento do período dividido pelo número de pedidos.</p>
+<pre tabindex="0"><b>// JavaScript</b>
+const ticket = soma(m =&gt; m.faturamento) / soma(m =&gt; m.pedidos);
+
+<b>-- DAX</b>
+Ticket médio =
+  DIVIDE([Faturamento], [Qtd pedidos])</pre>
+          </article>
+          <article class="medida">
+            <h3>Variação</h3>
+            <p>Período atual contra o período anterior de mesmo tamanho.</p>
+<pre tabindex="0"><b>// JavaScript</b>
+const variacao = atual / anterior - 1;
+
+<b>-- DAX</b>
+Var % = DIVIDE([Faturamento],
+  CALCULATE([Faturamento],
+    DATEADD(Calendario[Data], -6, MONTH))) - 1</pre>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="rodape">
+    <div class="container">Fornalle é uma empresa fictícia. Painel criado por Jéssica Fuentes para portfólio, com dados gerados para demonstração.</div>
+  </footer>
+
+  <!-- Dica do mouse: só visual (aria-hidden). Quem usa leitor de tela tem a tabela com os mesmos dados -->
+  <div class="dica" id="dica" aria-hidden="true"></div>
+
+  <script>
+    /* =========================================================
+       1. DADOS FICTÍCIOS
+       24 meses (12 para o período atual e 12 para comparar), gerados com
+       sazonalidade + ruído "fixo" (sempre o mesmo resultado a cada visita).
+       ========================================================= */
+    const CANAIS = [
+      { id: 'supermercados', nome: 'Supermercados', cor: 'var(--c-supermercados)', peso: .46, otif: 96.2 },
+      { id: 'atacadistas', nome: 'Atacadistas', cor: 'var(--c-atacadistas)', peso: .31, otif: 95.4 },
+      { id: 'foodservice', nome: 'Food service', cor: 'var(--c-foodservice)', peso: .15, otif: 94.6 },
+      { id: 'exportacao', nome: 'Exportação', cor: 'var(--c-exportacao)', peso: .08, otif: 92.8 }
+    ];
+    const NOMES_MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
+    // Sazonalidade: fim de ano e volta às aulas mais fortes, abril e maio mais fracos
+    const SAZONAL = [1.02, 1.06, 1.05, .94, .95, 1.0, 1.01, 1.04, .98, 1.0, 1.06, 1.13];
+
+    // Gerador pseudoaleatório com semente: mesmos números em toda visita
+    let semente = 2013;
+    const aleatorio = () => { semente = (semente * 16807) % 2147483647; return (semente - 1) / 2147483646; };
+
+    const meses = [];
+    for (let i = 0; i < 24; i++) {
+      const data = new Date(2024, 11 + i, 1);          // de dez/2024 a nov/2026
+      const crescimento = 1 + i * .006;                  // ~7% ao ano
+      const mes = { rotulo: NOMES_MESES[data.getMonth()] + '/' + String(data.getFullYear()).slice(2), canais: {} };
+      CANAIS.forEach((c) => {
+        const faturamento = 3400 * c.peso * SAZONAL[data.getMonth()] * crescimento * (.94 + aleatorio() * .12);   // R$ mil
+        const pedidos = Math.round(faturamento / (c.id === 'exportacao' ? 46 : c.id === 'atacadistas' ? 14 : 6.5));
+        const otif = Math.min(99, c.otif + (aleatorio() - .55) * 4.2);
+        mes.canais[c.id] = { faturamento, toneladas: faturamento / 3.55, pedidos, pedidosOk: Math.round(pedidos * otif / 100) };
+      });
+      mes.producao = Object.values(mes.canais).reduce((s, c) => s + c.toneladas, 0) * (1.015 + aleatorio() * .03);
+      meses.push(mes);
+    }
+
+    /* =========================================================
+       2. FILTROS E MEDIDAS
+       ========================================================= */
+    const form = document.getElementById('filtros');
+    const fmt = (n, casas = 0) => n.toLocaleString('pt-BR', { minimumFractionDigits: casas, maximumFractionDigits: casas });
+
+    function estado() {
+      const periodo = Number(form.elements.periodo.value);
+      const canal = form.elements.canal.value;
+      return {
+        periodo, canal,
+        atual: meses.slice(24 - periodo),
+        anterior: meses.slice(24 - periodo * 2, 24 - periodo),
+        canaisAtivos: canal === 'todos' ? CANAIS : CANAIS.filter((c) => c.id === canal)
+      };
+    }
+    // Soma uma medida nos meses e canais filtrados
+    const soma = (lista, canais, campo) => lista.reduce((s, m) => s + canais.reduce((t, c) => t + m.canais[c.id][campo], 0), 0);
+
+    function indicadores(e) {
+      const fat = soma(e.atual, e.canaisAtivos, 'faturamento'), fatAnt = soma(e.anterior, e.canaisAtivos, 'faturamento');
+      const ton = soma(e.atual, e.canaisAtivos, 'toneladas'), tonAnt = soma(e.anterior, e.canaisAtivos, 'toneladas');
+      const ped = soma(e.atual, e.canaisAtivos, 'pedidos'), pedAnt = soma(e.anterior, e.canaisAtivos, 'pedidos');
+      const ok = soma(e.atual, e.canaisAtivos, 'pedidosOk'), okAnt = soma(e.anterior, e.canaisAtivos, 'pedidosOk');
+      const otif = ok / ped * 100, otifAnt = okAnt / pedAnt * 100;
+      const ticket = fat / ped * 1000, ticketAnt = fatAnt / pedAnt * 1000;
+      const kpis = [
+        ['Faturamento', 'R$ ' + fmt(fat / 1000, 1) + ' mi', fat / fatAnt - 1, '%'],
+        ['Toneladas vendidas', fmt(ton) + ' t', ton / tonAnt - 1, '%'],
+        ['OTIF', fmt(otif, 1) + '%', otif - otifAnt, 'p.p.'],
+        ['Ticket médio', 'R$ ' + fmt(ticket), ticket / ticketAnt - 1, '%']
+      ];
+      document.getElementById('kpis').innerHTML = kpis.map(([nome, valor, vari, unidade]) => {
+        const v = unidade === '%' ? vari * 100 : vari;
+        const classe = v >= 0 ? 'sobe' : 'desce';
+        const seta = v >= 0 ? '▲' : '▼';
+        return `<div class="kpi"><dt>${nome}</dt><dd>${valor}<span class="variacao ${classe}">${seta} ${fmt(Math.abs(v), 1)} ${unidade} <span class="sr-only">${v >= 0 ? 'de alta' : 'de queda'}</span>vs. período anterior</span></dd></div>`;
+      }).join('');
+    }
+
+    /* =========================================================
+       3. FUNÇÕES DE DESENHO (SVG)
+       Escalas simples: valor -> pixel. Uma escala "bonita" arredonda o máximo do eixo.
+       ========================================================= */
+    const NS = 'http://www.w3.org/2000/svg';
+    const el = (tag, attrs = {}, pai) => { const n = document.createElementNS(NS, tag); for (const k in attrs) n.setAttribute(k, attrs[k]); if (pai) pai.append(n); return n; };
+    function maximoBonito(v) { const p = Math.pow(10, Math.floor(Math.log10(v))); return Math.ceil(v / p * 2) / 2 * p; }
+
+    // Moldura comum: grade horizontal recessiva + rótulos dos meses
+    function moldura(alvo, rotulos, maxY, minY = 0, formatoY = (v) => fmt(v)) {
+      // O SVG usa a largura real do cartão: assim o texto fica sempre com 11 px, sem esticar
+      alvo.innerHTML = '';
+      const W = Math.max(280, alvo.clientWidth), H = W < 520 ? 220 : 260, m = { t: 10, r: 8, b: 26, l: 46 };
+      const svg = el('svg', { viewBox: `0 0 ${W} ${H}`, class: 'plot', role: 'img' }, alvo);
+      const larg = W - m.l - m.r, alt = H - m.t - m.b;
+      const x = (i) => m.l + larg * (i + .5) / rotulos.length;
+      const y = (v) => m.t + alt * (1 - (v - minY) / (maxY - minY));
+      const grade = el('g', { class: 'grade' }, svg);
+      for (let k = 0; k <= 4; k++) {
+        const v = minY + (maxY - minY) * k / 4;
+        el('line', { x1: m.l, x2: W - m.r, y1: y(v), y2: y(v) }, grade);
+        el('text', { x: m.l - 8, y: y(v) + 4, 'text-anchor': 'end' }, grade).textContent = formatoY(v);
+      }
+      const passo = Math.ceil(48 / ((W - m.l - m.r) / rotulos.length));   // pouco espaço: pula rótulos para não encavalar
+      rotulos.forEach((r, i) => { if (i % passo === 0) el('text', { x: x(i), y: H - 6, 'text-anchor': 'middle' }, svg).textContent = r; });
+      return { svg, x, y, larg, alt, m, W, H, banda: larg / rotulos.length };
+    }
+
+    // Dica: posiciona perto do ponteiro, dentro do cartão do gráfico
+    const dica = document.getElementById('dica');
+    function mostrarDica(evento, html) {
+      dica.innerHTML = html;
+      dica.classList.add('visivel');
+      const r = dica.getBoundingClientRect();
+      let px = evento.pageX + 14, py = evento.pageY - r.height - 12;
+      if (px + r.width > window.scrollX + document.documentElement.clientWidth - 8) px = evento.pageX - r.width - 14;
+      if (py < window.scrollY + 8) py = evento.pageY + 16;
+      dica.style.left = px + 'px'; dica.style.top = py + 'px';
+    }
+    const esconderDica = () => dica.classList.remove('visivel');
+
+    // Gráfico 1: barras empilhadas por canal (com 2px de respiro entre segmentos)
+    function grafico1(e) {
+      const totais = e.atual.map((m) => e.canaisAtivos.reduce((s, c) => s + m.canais[c.id].faturamento, 0));
+      const g = moldura(document.getElementById('g1'), e.atual.map((m) => m.rotulo), maximoBonito(Math.max(...totais) * 1.05));
+      g.svg.setAttribute('aria-label', 'Barras empilhadas de faturamento mensal por canal. Valores na tabela abaixo.');
+      const largBarra = Math.min(34, g.banda * .58);
+      e.atual.forEach((m, i) => {
+        let base = 0;
+        e.canaisAtivos.forEach((c, k) => {
+          const v = m.canais[c.id].faturamento;
+          const y1 = g.y(base), y2 = g.y(base + v);
+          const altura = Math.max(0, y1 - y2 - (k > 0 ? 2 : 0));
+          el('rect', { class: 'barra', x: g.x(i) - largBarra / 2, y: y2, width: largBarra, height: altura, rx: 3, fill: c.cor, style: `--i:${i}` }, g.svg);
+          base += v;
+        });
+        // Área de toque maior que a barra, para a dica
+        const alvo = el('rect', { class: 'alvo', x: g.x(i) - g.banda / 2, y: g.m.t, width: g.banda, height: g.alt, tabindex: 0 }, g.svg);
+        const html = `<strong>${m.rotulo}</strong>` + e.canaisAtivos.slice().reverse().map((c) => `<span><span><i style="background:${c.cor}"></i>${c.nome}</span><b>R$ ${fmt(m.canais[c.id].faturamento)} mil</b></span>`).join('') +
+          (e.canaisAtivos.length > 1 ? `<span><span>Total</span><b>R$ ${fmt(totais[i])} mil</b></span>` : '');
+        alvo.addEventListener('pointermove', (ev) => mostrarDica(ev, html));
+        alvo.addEventListener('pointerleave', esconderDica);
+        alvo.addEventListener('focus', () => { const r = alvo.getBoundingClientRect(); mostrarDica({ pageX: r.left + window.scrollX + r.width / 2, pageY: r.top + window.scrollY + 40 }, html); });
+        alvo.addEventListener('blur', esconderDica);
+      });
+      document.getElementById('g1-legenda').innerHTML = e.canaisAtivos.map((c) => `<li><i style="background:${c.cor}"></i>${c.nome}</li>`).join('');
+    }
+
+    // Gráfico 2: linha com cruz (guia vertical) e dica
+    function grafico2(e) {
+      const vals = e.atual.map((m) => m.producao);
+      const min = Math.floor(Math.min(...vals) * .9 / 100) * 100;
+      const g = moldura(document.getElementById('g2'), e.atual.map((m) => m.rotulo), maximoBonito(Math.max(...vals) * 1.04), min);
+      g.svg.setAttribute('aria-label', 'Linha de produção mensal em toneladas. Valores na tabela abaixo.');
+      const d = vals.map((v, i) => (i ? 'L' : 'M') + g.x(i).toFixed(1) + ' ' + g.y(v).toFixed(1)).join('');
+      const linha = el('path', { d, fill: 'none', stroke: 'var(--serie-unica)', 'stroke-width': 2, 'stroke-linejoin': 'round', 'stroke-linecap': 'round', class: 'linha-serie' }, g.svg);
+      linha.style.setProperty('--comp', Math.ceil(linha.getTotalLength()));
+      const guia = el('line', { class: 'guia', y1: g.m.t, y2: g.m.t + g.alt }, g.svg);
+      const ponto = el('circle', { r: 5, fill: 'var(--serie-unica)', stroke: '#fff', 'stroke-width': 2, opacity: 0 }, g.svg);
+      vals.forEach((v, i) => {
+        const alvo = el('rect', { class: 'alvo', x: g.x(i) - g.banda / 2, y: g.m.t, width: g.banda, height: g.alt, tabindex: 0 }, g.svg);
+        const ativar = (ev) => {
+          guia.setAttribute('x1', g.x(i)); guia.setAttribute('x2', g.x(i)); guia.classList.add('ativa');
+          ponto.setAttribute('cx', g.x(i)); ponto.setAttribute('cy', g.y(v)); ponto.setAttribute('opacity', 1);
+          mostrarDica(ev, `<strong>${e.atual[i].rotulo}</strong><span><span>Produção</span><b>${fmt(v)} t</b></span>`);
+        };
+        alvo.addEventListener('pointermove', ativar);
+        alvo.addEventListener('focus', () => { const r = alvo.getBoundingClientRect(); ativar({ pageX: r.left + window.scrollX + r.width / 2, pageY: r.top + window.scrollY + 40 }); });
+        const sair = () => { guia.classList.remove('ativa'); ponto.setAttribute('opacity', 0); esconderDica(); };
+        alvo.addEventListener('pointerleave', sair); alvo.addEventListener('blur', sair);
+      });
+    }
+
+    // Gráfico 3: barras de OTIF com linha de meta; abaixo da meta = cor de alerta + "!"
+    function grafico3(e) {
+      const META = 95;
+      const vals = e.atual.map((m) => { const ped = e.canaisAtivos.reduce((s, c) => s + m.canais[c.id].pedidos, 0); const ok = e.canaisAtivos.reduce((s, c) => s + m.canais[c.id].pedidosOk, 0); return ok / ped * 100; });
+      const g = moldura(document.getElementById('g3'), e.atual.map((m) => m.rotulo), 100, 88, (v) => fmt(v) + '%');
+      g.svg.setAttribute('aria-label', 'Barras de OTIF mensal comparadas à meta de 95%. Valores na tabela abaixo.');
+      const largBarra = Math.min(26, g.banda * .55);
+      vals.forEach((v, i) => {
+        const abaixo = v < META;
+        el('rect', { class: 'barra', x: g.x(i) - largBarra / 2, y: g.y(v), width: largBarra, height: g.y(88) - g.y(v), rx: 3, fill: abaixo ? 'var(--brasa)' : 'var(--serie-unica)', style: `--i:${i}` }, g.svg);
+        if (abaixo) el('text', { x: g.x(i), y: g.y(v) - 5, 'text-anchor': 'middle', style: 'fill:var(--brasa);font-weight:700' }, g.svg).textContent = '!';
+        const alvo = el('rect', { class: 'alvo', x: g.x(i) - g.banda / 2, y: g.m.t, width: g.banda, height: g.alt, tabindex: 0 }, g.svg);
+        const html = `<strong>${e.atual[i].rotulo}</strong><span><span>OTIF</span><b>${fmt(v, 1)}%</b></span><span><span>${abaixo ? 'Abaixo da meta' : 'Na meta'}</span><b>meta 95%</b></span>`;
+        alvo.addEventListener('pointermove', (ev) => mostrarDica(ev, html));
+        alvo.addEventListener('pointerleave', esconderDica);
+        alvo.addEventListener('focus', () => { const r = alvo.getBoundingClientRect(); mostrarDica({ pageX: r.left + window.scrollX + r.width / 2, pageY: r.top + window.scrollY + 40 }, html); });
+        alvo.addEventListener('blur', esconderDica);
+      });
+      el('line', { x1: g.m.l, x2: g.W - g.m.r, y1: g.y(META), y2: g.y(META), stroke: 'var(--casca)', 'stroke-width': 1.5, 'stroke-dasharray': '5 4' }, g.svg);
+    }
+
+    // Tabela com os mesmos números dos gráficos (acessibilidade e conferência)
+    function tabela(e) {
+      const cab = '<thead><tr><th scope="col">Mês</th>' + e.canaisAtivos.map((c) => `<th scope="col">${c.nome} (R$ mil)</th>`).join('') + '<th scope="col">Produção (t)</th><th scope="col">OTIF</th></tr></thead>';
+      const corpo = e.atual.map((m) => {
+        const ped = e.canaisAtivos.reduce((s, c) => s + m.canais[c.id].pedidos, 0), ok = e.canaisAtivos.reduce((s, c) => s + m.canais[c.id].pedidosOk, 0);
+        return `<tr><th scope="row">${m.rotulo}</th>` + e.canaisAtivos.map((c) => `<td>${fmt(m.canais[c.id].faturamento)}</td>`).join('') + `<td>${fmt(m.producao)}</td><td>${fmt(ok / ped * 100, 1)}%</td></tr>`;
+      }).join('');
+      document.getElementById('tabela').innerHTML = cab + '<tbody>' + corpo + '</tbody>';
+    }
+
+    // CSV: gera o texto e entrega como arquivo, sem servidor (Blob + link temporário)
+    document.getElementById('baixar-csv').addEventListener('click', () => {
+      const linhas = [['mes', 'canal', 'faturamento_rs_mil', 'toneladas', 'pedidos', 'pedidos_no_prazo_completos'].join(';')];
+      meses.forEach((m) => CANAIS.forEach((c) => {
+        const d = m.canais[c.id];
+        linhas.push([m.rotulo, c.nome, d.faturamento.toFixed(1).replace('.', ','), d.toneladas.toFixed(1).replace('.', ','), d.pedidos, d.pedidosOk].join(';'));
+      }));
+      const blob = new Blob(['﻿' + linhas.join('\n')], { type: 'text/csv;charset=utf-8' });   // ﻿: o Excel reconhece os acentos
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(blob);
+      link.download = 'fornalle-dados-ficticios.csv';
+      link.click();
+      URL.revokeObjectURL(link.href);
+    });
+
+    function atualizar() {
+      const e = estado();
+      indicadores(e); grafico1(e); grafico2(e); grafico3(e); tabela(e);
+    }
+    form.addEventListener('change', atualizar);
+    atualizar();
+    // Redesenha quando a largura da tela muda (espera a pessoa parar de redimensionar)
+    let espera, larguraAnterior = window.innerWidth;
+    window.addEventListener('resize', () => {
+      if (window.innerWidth === larguraAnterior) return;
+      larguraAnterior = window.innerWidth;
+      clearTimeout(espera); espera = setTimeout(atualizar, 200);
+    });
+  </script>
+</body>
+</html>
