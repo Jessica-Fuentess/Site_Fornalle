@@ -258,7 +258,7 @@
     ['(Assunção)', '(Asunción)', '(Asunción)'],
     ['Bolívia', 'Bolivia', 'Bolivia'],
     ['Peru', 'Peru', 'Perú'],
-    ['Regiões e números fictícios. Passe o mouse ou o foco nos nomes para destacar no mapa.', 'Fictitious regions and figures. Hover or focus a name to highlight it on the map.', 'Regiones y cifras ficticias. Pase el mouse o el foco por los nombres para destacarlos en el mapa.'],
+    ['Regiões e números fictícios. Toque ou passe o mouse nos nomes ou no mapa para destacar.', 'Fictitious regions and figures. Tap or hover over a name or the map to highlight it.', 'Regiones y cifras ficticias. Toca o pasa el mouse por los nombres o el mapa para destacar.'],
     ['Mapa da América do Sul com rotas saindo da fábrica da Fornalle, no interior de São Paulo, para os estados e países listados ao lado.', 'Map of South America with routes from the Fornalle factory in inland São Paulo to the states and countries listed alongside.', 'Mapa de América del Sur con rutas desde la fábrica de Fornalle, en el interior de São Paulo, hacia los estados y países listados al lado.'],
 
     // ---------- Porto ----------
@@ -375,7 +375,7 @@
     ['Fornalle é uma empresa fictícia, criada para portfólio.', 'Fornalle is a fictitious company, created for a portfolio.', 'Fornalle es una empresa ficticia, creada para un portafolio.'],
     ['Desenvolvido por Jéssica Fuentes ·', 'Developed by Jéssica Fuentes ·', 'Desarrollado por Jéssica Fuentes ·'],
     ['Desenvolvido por Jéssica Fuentes', 'Developed by Jéssica Fuentes', 'Desarrollado por Jéssica Fuentes'],
-    ['Fotos: Unsplash. Mapa: IBGE e Natural Earth. ·', 'Photos: Unsplash. Map: IBGE and Natural Earth. ·', 'Fotos: Unsplash. Mapa: IBGE y Natural Earth. ·'],
+    ['Fotos: Unsplash. Mapa: IBGE e Natural Earth.', 'Photos: Unsplash. Map: IBGE and Natural Earth.', 'Fotos: Unsplash. Mapa: IBGE y Natural Earth.'],
     ['Painel de dados', 'Data dashboard', 'Panel de datos'],
     ['Como este site foi feito', 'How this site was made', 'Cómo se hizo este sitio'],
     ['Fale no WhatsApp', 'Chat on WhatsApp', 'Escríbanos por WhatsApp'],

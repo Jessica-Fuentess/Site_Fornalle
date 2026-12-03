@@ -601,6 +601,9 @@
       margin-top: 36px; padding-top: 18px; border-top: 1px solid rgba(201, 211, 204, .25);
       display: flex; flex-direction: column; gap: 8px; font-size: .84rem;
     }
+    .rodape__links { display: flex; flex-wrap: wrap; gap: 4px 24px; margin-top: 16px; font-size: .84rem; }
+    .rodape__links a { white-space: nowrap; }
+    .rodape__creditos { margin-top: 8px; font-size: .75rem; color: var(--texto-oliva); }
     /* Assinatura grande e apagada no fim da página */
     .rodape__marca {
       display: block; margin-top: 24px;
@@ -658,7 +661,7 @@
       .abertura__foto { justify-self: end; }
 
       .processo__grade { display: grid; grid-template-columns: 4fr 7fr; gap: 64px; align-items: start; }
-      .processo__grade .secao__cabecalho { position: sticky; top: 120px; }
+      .processo__lado { position: sticky; top: 120px; }
 
       .orcamento__grade { grid-template-columns: 1.7fr 1fr; gap: 64px; }
     }
@@ -908,7 +911,7 @@
        B5. CALENDÁRIO SAZONAL
        ========================================================= */
     .calendario__rolagem { position: relative; overflow-x: auto; /* relative: prende os textos escondidos (sr-only) dentro da rolagem */ margin-inline: calc(var(--gutter) * -1); padding-inline: var(--gutter); }
-    .calendario table { border-collapse: separate; border-spacing: 4px; min-width: 640px; width: 100%; font-size: .85rem; }
+    .calendario table { border-collapse: separate; border-spacing: 4px; width: 100%; font-size: .85rem; }
     .calendario th { font-weight: 500; color: var(--texto-suave); font-size: .78rem; text-align: center; padding: 0 0 4px; }
     .calendario th[scope="row"] { text-align: left; color: var(--casca); font-weight: 600; font-size: .85rem; white-space: nowrap; padding-right: 10px; }
     .calendario td { height: 28px; padding: 0; }
@@ -923,6 +926,19 @@
     .calendario td.mes-atual span.nivel { outline: 2px solid var(--casca); outline-offset: 1px; }
     .js .calendario table span.nivel { transform: scaleY(0); }
     .js .calendario .visivel table span.nivel, .js .calendario table.visivel span.nivel { transform: none; transition: transform .6s var(--suave); transition-delay: calc(var(--m) * 45ms); }
+    /* v9: celular. Em vez de rolar para o lado, o nome do produto vai para uma linha própria
+       e os 12 meses dividem a largura da tela. Cada linha da tabela vira uma grade de 12 colunas. */
+    @media (max-width: 699px) {
+      .calendario__rolagem { overflow: visible; margin-inline: 0; padding-inline: 0; }
+      .calendario table, .calendario thead, .calendario tbody { display: block; }
+      .calendario tr { display: grid; grid-template-columns: repeat(12, 1fr); gap: 3px; margin-bottom: 8px; }
+      .calendario thead tr { margin-bottom: 4px; position: sticky; top: var(--topo-altura); background: var(--farinha); z-index: 1; padding-block: 4px; }
+      .calendario thead td { display: none; }
+      .calendario th { font-size: .68rem; padding: 0; }
+      .calendario th[scope="row"] { grid-column: 1 / -1; padding: 0 0 2px; font-size: .82rem; }
+      .calendario td { height: 20px; }
+      .calendario td span.nivel { border-radius: 5px; }
+    }
     .legenda-calendario { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 14px 0 0; padding: 0; list-style: none; font-size: .82rem; color: var(--texto-suave); }
     .legenda-calendario li { display: flex; align-items: center; gap: 8px; }
     .legenda-calendario span { width: 18px; height: 12px; border-radius: 4px; display: inline-block; }
@@ -1036,7 +1052,7 @@
       font: 400 .9rem var(--fonte); color: var(--casca);
     }
     .mapa__listas button span { color: var(--texto-suave); font-size: .82rem; }
-    .mapa__listas button:hover, .mapa__listas button.foco { color: var(--brasa); }
+    .mapa__listas button:hover, .mapa__listas button.foco, .mapa__listas button[aria-pressed="true"] { color: var(--brasa); }
     .cor-legenda { width: 12px; height: 12px; border-radius: 4px; display: inline-block; }
     .cor-legenda--brasil { background: #F0C982; }
     .cor-legenda--exporta { background: #A9C4B3; }
@@ -1045,6 +1061,7 @@
     .mapa svg { width: 100%; height: auto; display: block; }
     .mapa .pais { fill: #E9E2D6; stroke: var(--farinha); stroke-width: 1; }
     .mapa .estado { fill: #F1ECE3; stroke: var(--farinha); stroke-width: .8; }
+    .mapa [data-regiao] { cursor: pointer; -webkit-tap-highlight-color: transparent; }
     .mapa .atendido { transition: fill .8s ease; transition-delay: calc(var(--n, 0) * 60ms); }
     .mapa.visivel .estado.atendido { fill: #F0C982; }
     .mapa.visivel .pais.exporta { fill: #A9C4B3; }
@@ -1219,6 +1236,21 @@
       .idiomas button { min-width: 36px; min-height: 34px; padding: 4px 8px; border-color: transparent; font-size: .78rem; }
     }
     @media (min-width: 1024px) { .producao { margin-top: 40px; } }
+    /* v9: celular e tablet. A linha de produção gruda logo abaixo do topo e os cartões
+       grudam logo abaixo dela, então dá para ver o item andar enquanto os cartões passam. */
+    @media (max-width: 1023px) {
+      .processo__lado { display: contents; }
+      .processo__grade { --altura-linha: 118px; }
+      .producao {
+        --altura-linha: 118px;
+        position: sticky; top: var(--topo-altura); z-index: 3;
+        max-width: none; margin: 0 calc(var(--gutter) * -1) 16px; padding: 10px var(--gutter) 8px;
+        background: var(--farinha); border-bottom: 1px solid var(--linha);
+      }
+      .producao svg, .producao__nomes { max-width: 300px; margin-inline: auto; }
+      .etapa { top: calc(var(--topo-altura) + var(--altura-linha) + 12px + var(--i) * 12px); }
+    }
+    @media (max-width: 1023px) and (max-height: 520px) { .producao { position: relative; top: auto; } }
 
     /* =========================================================
        B10. TOQUE E TELAS BAIXAS (varredura de celular e tablet)
@@ -1687,14 +1719,19 @@
     <!-- ===================== COMO PRODUZIMOS ===================== -->
     <section class="secao" id="como-produzimos" aria-labelledby="titulo-processo">
       <div class="container processo__grade">
+        <!-- v9: "processo__lado" junta o título e a linha de produção. No computador ele inteiro gruda
+             à esquerda; no celular e no tablet ele some da caixa (display: contents) para que só a
+             linha de produção grude no topo, acima dos cartões. -->
+        <div class="processo__lado">
         <div class="secao__cabecalho" data-revelar>
           <h2 id="titulo-processo">Como produzimos</h2>
           <p>O caminho do grão até a sua gôndola, sem pular etapas.</p>
+        </div>
 
           <!-- Linha de produção ilustrada: o item anda conforme você rola pelas etapas e muda de forma
                (grão, pão, caixa, caminhão). Decorativa: as etapas já estão escritas na lista ao lado. -->
           <div class="producao" aria-hidden="true">
-            <svg viewBox="0 0 300 110">
+            <svg viewBox="0 30 300 74"><!-- v9: corta o espaço vazio de cima do desenho -->
               <g class="producao__marcas" stroke="#CFC6B9" stroke-width="1.5" stroke-linecap="round">
                 <line x1="37.5" y1="92" x2="37.5" y2="98"/><line x1="112.5" y1="92" x2="112.5" y2="98"/>
                 <line x1="187.5" y1="92" x2="187.5" y2="98"/><line x1="262.5" y1="92" x2="262.5" y2="98"/>
@@ -1730,7 +1767,7 @@
               <li class="ativa">Farinha</li><li>Qualidade</li><li>Embalagem</li><li>Entrega</li>
             </ol>
           </div>
-        </div>
+        </div><!-- /processo__lado -->
 
         <!-- ol: a ordem importa (sequência real). --i controla a altura em que cada cartão gruda -->
         <ol class="etapas">
@@ -1953,7 +1990,7 @@
           <p>Quando cada produto sai mais, para você planejar compras e promoções com antecedência.</p>
         </div>
 
-        <div class="calendario__rolagem" data-revelar tabindex="0" role="region" aria-label="Calendário de vendas, role para os lados">
+        <div class="calendario__rolagem" data-revelar>
           <table>
             <caption class="sr-only">Nível de vendas de cada produto ao longo do ano</caption>
             <thead><tr><td></td><th scope="col" data-mes="0"><abbr title="janeiro">Jan</abbr></th><th scope="col" data-mes="1"><abbr title="fevereiro">Fev</abbr></th><th scope="col" data-mes="2"><abbr title="março">Mar</abbr></th><th scope="col" data-mes="3"><abbr title="abril">Abr</abbr></th><th scope="col" data-mes="4"><abbr title="maio">Mai</abbr></th><th scope="col" data-mes="5"><abbr title="junho">Jun</abbr></th><th scope="col" data-mes="6"><abbr title="julho">Jul</abbr></th><th scope="col" data-mes="7"><abbr title="agosto">Ago</abbr></th><th scope="col" data-mes="8"><abbr title="setembro">Set</abbr></th><th scope="col" data-mes="9"><abbr title="outubro">Out</abbr></th><th scope="col" data-mes="10"><abbr title="novembro">Nov</abbr></th><th scope="col" data-mes="11"><abbr title="dezembro">Dez</abbr></th></tr></thead>
@@ -2030,7 +2067,7 @@
               <ul><li><button type="button" data-regiao="ARG">Argentina <span>(Buenos Aires)</span></button></li><li><button type="button" data-regiao="URY">Uruguai <span>(Montevidéu)</span></button></li><li><button type="button" data-regiao="PRY">Paraguai <span>(Assunção)</span></button></li><li><button type="button" data-regiao="CHL">Chile <span>(Santiago)</span></button></li><li><button type="button" data-regiao="BOL">Bolívia <span>(La Paz)</span></button></li><li><button type="button" data-regiao="PER">Peru <span>(Lima)</span></button></li></ul>
             </div>
           </div>
-          <p class="nota-ficticia">Regiões e números fictícios. Passe o mouse ou o foco nos nomes para destacar no mapa.</p>
+          <p class="nota-ficticia">Regiões e números fictícios. Toque ou passe o mouse nos nomes ou no mapa para destacar.</p>
         </div>
 
         <figure class="mapa" id="mapa-figura" data-revelar>
@@ -2394,7 +2431,9 @@
           <a class="rede" href="https://github.com/Jessica-Fuentess" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .3a12 12 0 0 0-3.8 23.38c.6.12.83-.26.83-.57v-2.03c-3.34.73-4.04-1.6-4.04-1.6-.55-1.4-1.34-1.77-1.34-1.77-1.08-.74.09-.73.09-.73 1.2.09 1.83 1.24 1.83 1.24 1.07 1.83 2.8 1.3 3.49 1 .1-.78.42-1.3.76-1.6-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.13-.3-.54-1.52.12-3.17 0 0 1-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.28-1.55 3.29-1.23 3.29-1.23.65 1.65.24 2.87.12 3.17.77.84 1.23 1.91 1.23 3.22 0 4.61-2.8 5.62-5.48 5.92.43.37.82 1.1.82 2.22v3.29c0 .32.21.7.82.58A12 12 0 0 0 12 .3Z"/></svg>GitHub</a>
         </span>
       </div>
-      <p style="margin-top:12px; font-size:.75rem; opacity:.8">Fotos: Unsplash. Mapa: IBGE e Natural Earth. · <a href="painel.html">Painel de dados</a> · <a href="bastidores.html">Como este site foi feito</a></p>
+      <!-- v9: os dois links do portfólio lado a lado, numa linha própria; os créditos ficam embaixo -->
+      <p class="rodape__links"><a href="painel.html">Painel de dados</a><a href="bastidores.html">Como este site foi feito</a></p>
+      <p class="rodape__creditos">Fotos: Unsplash. Mapa: IBGE e Natural Earth.</p>
     </div>
     <span class="rodape__marca" aria-hidden="true">Fornalle</span>
   </footer>
@@ -3084,19 +3123,41 @@
     function destacar(regiao, ligar) {
       document.querySelectorAll('#mapa [data-regiao="' + regiao + '"]').forEach((el) => el.classList.toggle('foco', ligar));
     }
-    document.querySelectorAll('.mapa__listas button').forEach((botao) => {
+    // v9: no celular não existe "passar o mouse". Ao tocar, o dedo entra e sai na mesma hora,
+    // então o destaque piscava e sumia. Agora um toque (ou clique) "fixa" a região escolhida
+    // até tocar em outra. O mouse continua destacando ao passar por cima.
+    let regiaoFixa = null;
+    const botoesMapa = [...document.querySelectorAll('.mapa__listas button')];
+    const temNaLista = (r) => botoesMapa.some((b) => b.dataset.regiao === r);
+    function apagar(r) { if (r !== regiaoFixa) destacar(r, false); }
+    function fixar(r) {
+      if (regiaoFixa) destacar(regiaoFixa, false);
+      regiaoFixa = r === regiaoFixa ? null : r;          // tocar de novo na mesma região desmarca
+      if (regiaoFixa) destacar(regiaoFixa, true);
+      botoesMapa.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.regiao === regiaoFixa)));
+    }
+    botoesMapa.forEach((botao) => {
       const r = botao.dataset.regiao;
-      ['pointerenter', 'focus'].forEach((ev) => botao.addEventListener(ev, () => destacar(r, true)));
-      ['pointerleave', 'blur'].forEach((ev) => botao.addEventListener(ev, () => destacar(r, false)));
+      botao.setAttribute('aria-pressed', 'false');
+      botao.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') destacar(r, true); });
+      botao.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') apagar(r); });
+      botao.addEventListener('focus', () => destacar(r, true));
+      botao.addEventListener('blur', () => apagar(r));
+      botao.addEventListener('click', () => fixar(r));
     });
-    // O inverso também: passar o mouse numa região do mapa destaca o nome na lista
+    // O inverso também: passar o mouse (ou tocar) numa região do mapa destaca o nome na lista
     mapa.addEventListener('pointerover', (e) => {
       const alvo = e.target.closest('[data-regiao]');
-      if (alvo && document.querySelector('.mapa__listas [data-regiao="' + alvo.dataset.regiao + '"]')) destacar(alvo.dataset.regiao, true);
+      if (e.pointerType === 'mouse' && alvo && temNaLista(alvo.dataset.regiao)) destacar(alvo.dataset.regiao, true);
     });
     mapa.addEventListener('pointerout', (e) => {
       const alvo = e.target.closest('[data-regiao]');
-      if (alvo) destacar(alvo.dataset.regiao, false);
+      if (e.pointerType === 'mouse' && alvo) apagar(alvo.dataset.regiao);
+    });
+    mapa.addEventListener('click', (e) => {
+      const alvo = e.target.closest('[data-regiao]');
+      if (alvo && temNaLista(alvo.dataset.regiao)) fixar(alvo.dataset.regiao);
+      else if (regiaoFixa) fixar(regiaoFixa);            // tocar fora de uma região limpa o destaque
     });
 
     // ---------- 13. Embarque no Porto de Santos ----------
