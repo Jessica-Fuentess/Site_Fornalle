@@ -601,9 +601,19 @@
       margin-top: 36px; padding-top: 18px; border-top: 1px solid rgba(201, 211, 204, .25);
       display: flex; flex-direction: column; gap: 8px; font-size: .84rem;
     }
-    .rodape__links { display: flex; flex-wrap: wrap; gap: 4px 24px; margin-top: 16px; font-size: .84rem; }
-    .rodape__links a { white-space: nowrap; }
-    .rodape__creditos { margin-top: 8px; font-size: .75rem; color: var(--texto-oliva); }
+    /* Computador: uma linha só, como antes ("Fotos... · Painel de dados · Como este site foi feito") */
+    .rodape__extra { margin-top: 12px; font-size: .75rem; opacity: .8; }
+    /* v9, celular e tablet: os dois links lado a lado numa linha própria, maiores, e os créditos embaixo */
+    @media (max-width: 1023px) {
+      .rodape__extra { display: flex; flex-direction: column; gap: 8px; margin-top: 16px; opacity: 1; }
+      .rodape__links { order: -1; display: flex; flex-wrap: wrap; gap: 4px 24px; font-size: .84rem; }
+      .rodape__links a { white-space: nowrap; }
+      .rodape__sep { display: none; }
+      .rodape__creditos { color: var(--texto-oliva); }
+    }
+    /* Frase do mapa que só faz sentido em tela de toque */
+    .so-toque { display: none; }
+    @media (hover: none) { .so-toque { display: inline; } }
     /* Assinatura grande e apagada no fim da página */
     .rodape__marca {
       display: block; margin-top: 24px;
@@ -661,7 +671,7 @@
       .abertura__foto { justify-self: end; }
 
       .processo__grade { display: grid; grid-template-columns: 4fr 7fr; gap: 64px; align-items: start; }
-      .processo__lado { position: sticky; top: 120px; }
+      .processo__grade .secao__cabecalho { position: sticky; top: 120px; }
 
       .orcamento__grade { grid-template-columns: 1.7fr 1fr; gap: 64px; }
     }
@@ -911,7 +921,7 @@
        B5. CALENDÁRIO SAZONAL
        ========================================================= */
     .calendario__rolagem { position: relative; overflow-x: auto; /* relative: prende os textos escondidos (sr-only) dentro da rolagem */ margin-inline: calc(var(--gutter) * -1); padding-inline: var(--gutter); }
-    .calendario table { border-collapse: separate; border-spacing: 4px; width: 100%; font-size: .85rem; }
+    .calendario table { border-collapse: separate; border-spacing: 4px; min-width: 640px; width: 100%; font-size: .85rem; }
     .calendario th { font-weight: 500; color: var(--texto-suave); font-size: .78rem; text-align: center; padding: 0 0 4px; }
     .calendario th[scope="row"] { text-align: left; color: var(--casca); font-weight: 600; font-size: .85rem; white-space: nowrap; padding-right: 10px; }
     .calendario td { height: 28px; padding: 0; }
@@ -930,7 +940,7 @@
        e os 12 meses dividem a largura da tela. Cada linha da tabela vira uma grade de 12 colunas. */
     @media (max-width: 699px) {
       .calendario__rolagem { overflow: visible; margin-inline: 0; padding-inline: 0; }
-      .calendario table, .calendario thead, .calendario tbody { display: block; }
+      .calendario table, .calendario thead, .calendario tbody { display: block; min-width: 0; }
       .calendario tr { display: grid; grid-template-columns: repeat(12, 1fr); gap: 3px; margin-bottom: 8px; }
       .calendario thead tr { margin-bottom: 4px; position: sticky; top: var(--topo-altura); background: var(--farinha); z-index: 1; padding-block: 4px; }
       .calendario thead td { display: none; }
@@ -1052,7 +1062,7 @@
       font: 400 .9rem var(--fonte); color: var(--casca);
     }
     .mapa__listas button span { color: var(--texto-suave); font-size: .82rem; }
-    .mapa__listas button:hover, .mapa__listas button.foco, .mapa__listas button[aria-pressed="true"] { color: var(--brasa); }
+    .mapa__listas button:hover, .mapa__listas button.foco, .mapa__listas button.fixo { color: var(--brasa); }
     .cor-legenda { width: 12px; height: 12px; border-radius: 4px; display: inline-block; }
     .cor-legenda--brasil { background: #F0C982; }
     .cor-legenda--exporta { background: #A9C4B3; }
@@ -1061,7 +1071,7 @@
     .mapa svg { width: 100%; height: auto; display: block; }
     .mapa .pais { fill: #E9E2D6; stroke: var(--farinha); stroke-width: 1; }
     .mapa .estado { fill: #F1ECE3; stroke: var(--farinha); stroke-width: .8; }
-    .mapa [data-regiao] { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+    .mapa [data-regiao] { -webkit-tap-highlight-color: transparent; }
     .mapa .atendido { transition: fill .8s ease; transition-delay: calc(var(--n, 0) * 60ms); }
     .mapa.visivel .estado.atendido { fill: #F0C982; }
     .mapa.visivel .pais.exporta { fill: #A9C4B3; }
@@ -1239,10 +1249,11 @@
     /* v9: celular e tablet. A linha de produção gruda logo abaixo do topo e os cartões
        grudam logo abaixo dela, então dá para ver o item andar enquanto os cartões passam. */
     @media (max-width: 1023px) {
-      .processo__lado { display: contents; }
+      /* display: contents: o cabeçalho "some da caixa" e a linha de produção passa a ser filha direta
+         do container, então pode grudar no topo enquanto os cartões passam (o título rola normalmente) */
+      .processo__grade .secao__cabecalho { display: contents; }
       .processo__grade { --altura-linha: 118px; }
       .producao {
-        --altura-linha: 118px;
         position: sticky; top: var(--topo-altura); z-index: 3;
         max-width: none; margin: 0 calc(var(--gutter) * -1) 16px; padding: 10px var(--gutter) 8px;
         background: var(--farinha); border-bottom: 1px solid var(--linha);
@@ -1719,19 +1730,14 @@
     <!-- ===================== COMO PRODUZIMOS ===================== -->
     <section class="secao" id="como-produzimos" aria-labelledby="titulo-processo">
       <div class="container processo__grade">
-        <!-- v9: "processo__lado" junta o título e a linha de produção. No computador ele inteiro gruda
-             à esquerda; no celular e no tablet ele some da caixa (display: contents) para que só a
-             linha de produção grude no topo, acima dos cartões. -->
-        <div class="processo__lado">
         <div class="secao__cabecalho" data-revelar>
           <h2 id="titulo-processo">Como produzimos</h2>
           <p>O caminho do grão até a sua gôndola, sem pular etapas.</p>
-        </div>
 
           <!-- Linha de produção ilustrada: o item anda conforme você rola pelas etapas e muda de forma
                (grão, pão, caixa, caminhão). Decorativa: as etapas já estão escritas na lista ao lado. -->
           <div class="producao" aria-hidden="true">
-            <svg viewBox="0 30 300 74"><!-- v9: corta o espaço vazio de cima do desenho -->
+            <svg viewBox="0 0 300 110">
               <g class="producao__marcas" stroke="#CFC6B9" stroke-width="1.5" stroke-linecap="round">
                 <line x1="37.5" y1="92" x2="37.5" y2="98"/><line x1="112.5" y1="92" x2="112.5" y2="98"/>
                 <line x1="187.5" y1="92" x2="187.5" y2="98"/><line x1="262.5" y1="92" x2="262.5" y2="98"/>
@@ -1767,7 +1773,7 @@
               <li class="ativa">Farinha</li><li>Qualidade</li><li>Embalagem</li><li>Entrega</li>
             </ol>
           </div>
-        </div><!-- /processo__lado -->
+        </div>
 
         <!-- ol: a ordem importa (sequência real). --i controla a altura em que cada cartão gruda -->
         <ol class="etapas">
@@ -1990,7 +1996,7 @@
           <p>Quando cada produto sai mais, para você planejar compras e promoções com antecedência.</p>
         </div>
 
-        <div class="calendario__rolagem" data-revelar>
+        <div class="calendario__rolagem" data-revelar tabindex="0" role="region" aria-label="Calendário de vendas, role para os lados">
           <table>
             <caption class="sr-only">Nível de vendas de cada produto ao longo do ano</caption>
             <thead><tr><td></td><th scope="col" data-mes="0"><abbr title="janeiro">Jan</abbr></th><th scope="col" data-mes="1"><abbr title="fevereiro">Fev</abbr></th><th scope="col" data-mes="2"><abbr title="março">Mar</abbr></th><th scope="col" data-mes="3"><abbr title="abril">Abr</abbr></th><th scope="col" data-mes="4"><abbr title="maio">Mai</abbr></th><th scope="col" data-mes="5"><abbr title="junho">Jun</abbr></th><th scope="col" data-mes="6"><abbr title="julho">Jul</abbr></th><th scope="col" data-mes="7"><abbr title="agosto">Ago</abbr></th><th scope="col" data-mes="8"><abbr title="setembro">Set</abbr></th><th scope="col" data-mes="9"><abbr title="outubro">Out</abbr></th><th scope="col" data-mes="10"><abbr title="novembro">Nov</abbr></th><th scope="col" data-mes="11"><abbr title="dezembro">Dez</abbr></th></tr></thead>
@@ -2067,7 +2073,7 @@
               <ul><li><button type="button" data-regiao="ARG">Argentina <span>(Buenos Aires)</span></button></li><li><button type="button" data-regiao="URY">Uruguai <span>(Montevidéu)</span></button></li><li><button type="button" data-regiao="PRY">Paraguai <span>(Assunção)</span></button></li><li><button type="button" data-regiao="CHL">Chile <span>(Santiago)</span></button></li><li><button type="button" data-regiao="BOL">Bolívia <span>(La Paz)</span></button></li><li><button type="button" data-regiao="PER">Peru <span>(Lima)</span></button></li></ul>
             </div>
           </div>
-          <p class="nota-ficticia">Regiões e números fictícios. Toque ou passe o mouse nos nomes ou no mapa para destacar.</p>
+          <p class="nota-ficticia">Regiões e números fictícios. Passe o mouse ou o foco nos nomes para destacar no mapa.<span class="so-toque"> No celular, toque em um nome ou no mapa.</span></p>
         </div>
 
         <figure class="mapa" id="mapa-figura" data-revelar>
@@ -2432,8 +2438,7 @@
         </span>
       </div>
       <!-- v9: os dois links do portfólio lado a lado, numa linha própria; os créditos ficam embaixo -->
-      <p class="rodape__links"><a href="painel.html">Painel de dados</a><a href="bastidores.html">Como este site foi feito</a></p>
-      <p class="rodape__creditos">Fotos: Unsplash. Mapa: IBGE e Natural Earth.</p>
+      <p class="rodape__extra"><span class="rodape__creditos">Fotos: Unsplash. Mapa: IBGE e Natural Earth.</span> <span class="rodape__links"><span class="rodape__sep" aria-hidden="true">· </span><a href="painel.html">Painel de dados</a><span class="rodape__sep" aria-hidden="true"> · </span><a href="bastidores.html">Como este site foi feito</a></span></p>
     </div>
     <span class="rodape__marca" aria-hidden="true">Fornalle</span>
   </footer>
@@ -2544,6 +2549,13 @@
     const formasLinha = document.querySelectorAll('.producao .forma');
     const nomesLinha = document.querySelectorAll('.producao__nomes li');
     const fitaLinha = document.querySelector('.producao__fita');
+    // v9: no celular e no tablet a esteira fica presa no topo; cortamos o espaço vazio de cima
+    // do desenho (viewBox) para ela ocupar menos altura. No computador fica o desenho original.
+    const svgLinha = document.querySelector('.producao svg');
+    const telaPequena = window.matchMedia('(max-width: 1023px)');
+    function ajustarDesenhoLinha() { svgLinha.setAttribute('viewBox', telaPequena.matches ? '0 30 300 74' : '0 0 300 110'); }
+    ajustarDesenhoLinha();
+    telaPequena.addEventListener('change', ajustarDesenhoLinha);
     let etapaLinha = 0;
     function atualizarLinhaProducao() {
       const inicio = window.innerHeight * 0.6;          // o cartão começa a contar quando passa de 60% da tela
@@ -3129,21 +3141,26 @@
     let regiaoFixa = null;
     const botoesMapa = [...document.querySelectorAll('.mapa__listas button')];
     const temNaLista = (r) => botoesMapa.some((b) => b.dataset.regiao === r);
+    // Guarda o tipo do último toque/clique: só o toque (dedo ou caneta) fixa a região
+    let ultimoPonteiro = 'mouse';
+    document.getElementById('mapa').addEventListener('pointerdown', (e) => { ultimoPonteiro = e.pointerType; }, true);
+    const foiToque = () => ultimoPonteiro !== 'mouse';
     function apagar(r) { if (r !== regiaoFixa) destacar(r, false); }
     function fixar(r) {
-      if (regiaoFixa) destacar(regiaoFixa, false);
+      if (regiaoFixa) { destacar(regiaoFixa, false); botoesMapa.forEach((b) => b.classList.remove('fixo')); }
       regiaoFixa = r === regiaoFixa ? null : r;          // tocar de novo na mesma região desmarca
-      if (regiaoFixa) destacar(regiaoFixa, true);
-      botoesMapa.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.regiao === regiaoFixa)));
+      if (regiaoFixa) {
+        destacar(regiaoFixa, true);
+        botoesMapa.forEach((b) => b.classList.toggle('fixo', b.dataset.regiao === regiaoFixa));
+      }
     }
     botoesMapa.forEach((botao) => {
       const r = botao.dataset.regiao;
-      botao.setAttribute('aria-pressed', 'false');
       botao.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') destacar(r, true); });
       botao.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') apagar(r); });
       botao.addEventListener('focus', () => destacar(r, true));
       botao.addEventListener('blur', () => apagar(r));
-      botao.addEventListener('click', () => fixar(r));
+      botao.addEventListener('click', (e) => { if (e.detail && foiToque()) fixar(r); });
     });
     // O inverso também: passar o mouse (ou tocar) numa região do mapa destaca o nome na lista
     mapa.addEventListener('pointerover', (e) => {
@@ -3155,6 +3172,7 @@
       if (e.pointerType === 'mouse' && alvo) apagar(alvo.dataset.regiao);
     });
     mapa.addEventListener('click', (e) => {
+      if (!foiToque()) return;                           // no computador, o mouse continua só passando por cima
       const alvo = e.target.closest('[data-regiao]');
       if (alvo && temNaLista(alvo.dataset.regiao)) fixar(alvo.dataset.regiao);
       else if (regiaoFixa) fixar(regiaoFixa);            // tocar fora de uma região limpa o destaque

@@ -58,7 +58,15 @@
     @media (pointer: coarse) { .opcao span { min-height: 44px; } summary { padding-block: 10px; } }
     .voltar:hover { text-decoration: underline; text-underline-offset: 4px; }
 
-    .cabeca { padding-block: 40px 8px; }   /* v9: só em cima e embaixo, para não anular a margem lateral do .container */
+    .cabeca { padding: 40px 0 8px; }
+    /* v9, celular e tablet: o padding acima zerava a margem lateral do .container e o topo colava na borda.
+       Aqui devolvemos a margem só nas telas menores (no computador fica como antes). */
+    @media (max-width: 1023px) {
+      .cabeca, .filtros > .container { padding-inline: 20px !important; }
+    }
+    @media (min-width: 768px) and (max-width: 1023px) {
+      .cabeca, .filtros > .container { padding-inline: 36px !important; }
+    }
     .cabeca p { margin-top: 10px; color: var(--texto-suave); max-width: 40rem; }
     .aviso { display: inline-block; margin-top: 14px; font-size: .8rem; font-weight: 600; padding: 3px 10px; border-radius: 999px; background: #F6E3D9; color: #962D10; }
 
@@ -167,7 +175,7 @@
 
     <!-- Filtros: funcionam como as segmentações de um relatório do Power BI -->
     <form class="filtros" id="filtros" aria-label="Filtros do painel">
-      <div class="container" style="display:flex;flex-wrap:wrap;gap:12px 28px;padding-block:0">
+      <div class="container" style="display:flex;flex-wrap:wrap;gap:12px 28px;padding:0">
         <fieldset class="filtro">
           <legend>Período</legend>
           <label class="opcao"><input type="radio" name="periodo" value="6"><span>Últimos 6 meses</span></label>

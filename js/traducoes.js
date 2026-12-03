@@ -258,7 +258,8 @@
     ['(Assunção)', '(Asunción)', '(Asunción)'],
     ['Bolívia', 'Bolivia', 'Bolivia'],
     ['Peru', 'Peru', 'Perú'],
-    ['Regiões e números fictícios. Toque ou passe o mouse nos nomes ou no mapa para destacar.', 'Fictitious regions and figures. Tap or hover over a name or the map to highlight it.', 'Regiones y cifras ficticias. Toca o pasa el mouse por los nombres o el mapa para destacar.'],
+    ['Regiões e números fictícios. Passe o mouse ou o foco nos nomes para destacar no mapa.', 'Fictitious regions and figures. Hover or focus a name to highlight it on the map.', 'Regiones y cifras ficticias. Pase el mouse o el foco por los nombres para destacarlos en el mapa.'],
+    ['No celular, toque em um nome ou no mapa.', 'On a phone, tap a name or the map.', 'En el celular, toca un nombre o el mapa.'],
     ['Mapa da América do Sul com rotas saindo da fábrica da Fornalle, no interior de São Paulo, para os estados e países listados ao lado.', 'Map of South America with routes from the Fornalle factory in inland São Paulo to the states and countries listed alongside.', 'Mapa de América del Sur con rutas desde la fábrica de Fornalle, en el interior de São Paulo, hacia los estados y países listados al lado.'],
 
     // ---------- Porto ----------
