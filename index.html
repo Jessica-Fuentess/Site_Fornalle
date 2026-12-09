@@ -18,7 +18,7 @@
   2. Grãos de trigo flutuando no topo, com profundidade ao rolar (parallax).
   3. Seções aparecem suavemente ao entrar na tela.
   4. Etapas de produção empilham ao rolar; números contam uma vez.
-  5. "Para quem" desliza sozinho, como uma esteira (pausa ao passar o mouse).
+  5. "Para quem" desliza sozinho, como uma esteira (dá para arrastar e usar as setas sem parar).
   6. Clique numa foto para ampliar.
 
   Formulário "Peça um orçamento": valida os campos obrigatórios e mostra uma confirmação
@@ -396,6 +396,11 @@
     /* Símbolo grande e apagado no canto: o "F" (Fornalle) e um quadrado vazio (a marca do cliente) */
     .marca__simbolo { position: absolute; right: -24px; top: -24px; width: 120px; height: 120px; opacity: .07; pointer-events: none; }
     .marca--propria .marca__simbolo { opacity: .14; }
+    /* Celular e tablet: símbolo menor e mais para o canto, para não ficar por cima do título */
+    @media (max-width: 1023px) {
+      .marca__simbolo { right: -20px; top: -20px; width: 84px; height: 84px; }
+      .marca--propria .marca__simbolo { opacity: .1; }
+    }
 
     .link-acao {
       margin-top: auto; align-self: flex-start;
@@ -491,17 +496,29 @@
        O padding da esquerda alinha o 1º cartão com o título, para ele começar inteiro. */
     .esteira__trilho {
       display: flex; gap: 16px; width: max-content; padding: 6px 0 10px calc(max(0px, (100vw - var(--largura-max)) / 2) + var(--gutter));
-      animation: esteira var(--tempo, 30s) linear infinite;
+      will-change: transform;
     }
-    /* v10: a esteira só começa a andar quando a seção aparece na tela (classe .rodando, via JavaScript),
-       então o 1º cartão é visto inteiro, alinhado com o título. Fora da tela ela para (economiza bateria). */
-    .esteira .esteira__trilho { animation-play-state: paused; }
-    .esteira.rodando .esteira__trilho { animation-play-state: running; }
-    .esteira.rodando:hover .esteira__trilho { animation-play-state: paused; }
-    /* Teclado: a faixa para de vez e vira rolagem lateral, para o cartão focado aparecer inteiro */
-    .esteira:focus-within { overflow-x: auto; }
-    .esteira:focus-within .esteira__trilho { animation: none; }
-    @keyframes esteira { to { transform: translateX(calc(var(--passo, 50%) * -1)); } }
+    /* v11: o movimento agora é feito pelo JavaScript (não mais por animação CSS), para aceitar
+       arrastar com o dedo/mouse e as setas sem parar a esteira. pan-y: o dedo ainda rola a página
+       para cima e para baixo; só o gesto para os lados fica com a esteira. */
+    .esteira { touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none; }
+    .esteira.arrastando { cursor: grabbing; }
+    .esteira img { -webkit-user-drag: none; }
+    /* Moldura: segura as setas por fora da máscara esfumada da esteira */
+    .esteira-moldura { position: relative; }
+    .esteira-seta {
+      position: absolute; top: 50%; z-index: 2; translate: 0 -50%;
+      width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; cursor: pointer;
+      background: var(--cartao); color: var(--casca); border: 1px solid var(--linha);
+      box-shadow: 0 6px 18px -6px rgba(43, 27, 18, .35);
+      transition: background-color .2s ease, color .2s ease, transform .2s ease;
+    }
+    .esteira-seta svg { width: 20px; height: 20px; }
+    @media (hover: hover) { .esteira-seta:hover { background: var(--brasa); color: #fff; border-color: var(--brasa); } }
+    .esteira-seta:active { transform: scale(.92); }
+    .esteira-seta--antes { left: max(8px, calc((100vw - var(--largura-max)) / 2 + var(--gutter) - 24px)); }
+    .esteira-seta--depois { right: max(8px, calc((100vw - var(--largura-max)) / 2 + var(--gutter) - 24px)); }
+    @media (max-width: 767px) { .esteira-seta { width: 44px; height: 44px; } .esteira-seta--antes { left: 8px; } .esteira-seta--depois { right: 8px; } }
     .esteira__grupo { display: flex; gap: 16px; }
 
     /* v10: cartão em foto inteira, com o texto por cima de um degradê escuro (estilo "capa").
@@ -1363,8 +1380,7 @@
       .js .selo { opacity: 1; transform: rotate(-8deg); }
       .js .arco { clip-path: none; }
       .js .grao { opacity: 1; }
-      .esteira { overflow-x: auto; -webkit-mask-image: none; mask-image: none; }
-      .esteira__grupo[aria-hidden="true"] { display: none; }
+      .esteira { -webkit-mask-image: none; mask-image: none; }   /* sem movimento: a esteira fica parada, mas setas e arrastar funcionam */
       .confirmacao__icone circle, .confirmacao__icone path { stroke-dashoffset: 0; }
       .js .secao__cabecalho[data-revelar] h2, .js .produto .itens li, .js .whatsapp { clip-path: none; opacity: 1; transform: none; }
       .etapa__foto img, .selo svg:first-child { transform: none; }
@@ -2211,6 +2227,10 @@
         </div>
       </div>
 
+      <!-- v11: setas para passar os cartões. Ficam fora da .esteira para não sumirem na borda esfumada. -->
+      <div class="esteira-moldura">
+      <button class="esteira-seta esteira-seta--antes" type="button" aria-label="Ver cartões anteriores"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <button class="esteira-seta esteira-seta--depois" type="button" aria-label="Ver próximos cartões"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
       <div class="esteira">
         <div class="esteira__trilho">
           <!-- Grupo original: é o que o leitor de tela lê -->
@@ -2240,6 +2260,7 @@
                (o JavaScript cria esta cópia, para não repetir o HTML) -->
         </div>
       </div>
+      </div><!-- /esteira-moldura -->
     </section>
 
     <!-- ===================== SIMULADOR DE PEDIDO ===================== -->
@@ -2658,20 +2679,86 @@
         copia.inert = true;
         trilhoEsteira.append(copia);
       }
-      trilhoEsteira.style.setProperty('--passo', passo + 'px');
-      trilhoEsteira.style.setProperty('--tempo', (passo / VELOCIDADE).toFixed(1) + 's');
+      passoEsteira = passo;
+      larguraCartao = grupoOriginal.firstElementChild.getBoundingClientRect().width + espaco;
     }
+
+    // ---------- v11: movimento da esteira feito em JavaScript ----------
+    // "posicao" é quantos pixels a faixa já andou para a esquerda. A cada quadro (requestAnimationFrame)
+    // ela anda um pouco; arrastar e as setas só somam ou tiram pixels dessa mesma conta.
+    // Como há cópias dos cartões, quando a posição passa de um grupo inteiro ela "dá a volta" (resto da divisão)
+    // e ninguém percebe o salto. Assim a esteira nunca para e nunca sobra espaço em branco.
+    let passoEsteira = 1, larguraCartao = 280;
+    let posicao = 0;            // px andados
+    let empurrao = 0;           // px que as setas ainda vão andar (com suavidade)
+    let naTelaEsteira = false;  // só anda quando a seção está visível
+    let focoDentro = false;     // teclado: pausa enquanto uma foto da esteira tem foco
+    let arrasto = null;         // { x inicial, posição inicial, andou }
+    let ultimoQuadro = performance.now();
     montarEsteira();
     const esteira = trilhoEsteira.parentElement;
+
+    function quadroEsteira(agora) {
+      const dt = Math.min((agora - ultimoQuadro) / 1000, 0.1);   // segundos desde o último quadro (no máximo 0,1)
+      ultimoQuadro = agora;
+      const andando = naTelaEsteira && !semMovimento && !focoDentro && !arrasto;
+      if (andando) posicao += VELOCIDADE * dt;
+      if (empurrao) {                                   // setas: anda 18% do que falta a cada quadro (desacelera no fim)
+        const parte = Math.abs(empurrao) < 0.5 ? empurrao : empurrao * 0.18;
+        posicao += parte; empurrao -= parte;
+      }
+      posicao = ((posicao % passoEsteira) + passoEsteira) % passoEsteira;   // dá a volta nos dois sentidos
+      trilhoEsteira.style.transform = 'translate3d(' + (-posicao).toFixed(2) + 'px, 0, 0)';
+      requestAnimationFrame(quadroEsteira);
+    }
+    requestAnimationFrame(quadroEsteira);
+
+    // Setas: passam um cartão para cada lado. A esteira continua andando depois.
+    document.querySelector('.esteira-seta--depois').addEventListener('click', () => { empurrao += larguraCartao; });
+    document.querySelector('.esteira-seta--antes').addEventListener('click', () => { empurrao -= larguraCartao; });
+
+    // Arrastar com o dedo ou com o mouse (Pointer Events atendem os dois)
+    esteira.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0) return;
+      arrasto = { x: e.clientX, inicio: posicao, andou: false };
+      empurrao = 0;
+    });
+    esteira.addEventListener('pointermove', (e) => {
+      if (!arrasto) return;
+      const dx = e.clientX - arrasto.x;
+      // só "prende" o ponteiro depois que ele realmente andou: um toque simples continua abrindo a foto
+      if (!arrasto.andou && Math.abs(dx) > 6) { arrasto.andou = true; esteira.classList.add('arrastando'); esteira.setPointerCapture(e.pointerId); }
+      posicao = arrasto.inicio - dx;
+    });
+    function soltar() {
+      if (!arrasto) return;
+      // se arrastou, o clique que vem em seguida não deve abrir a foto ampliada
+      if (arrasto.andou) ignorarCliqueAte = performance.now() + 350;
+      arrasto = null;
+      esteira.classList.remove('arrastando');
+    }
+    let ignorarCliqueAte = 0;
+    esteira.addEventListener('click', (ev) => { if (performance.now() < ignorarCliqueAte) ev.stopPropagation(); }, true);
+    esteira.addEventListener('pointerup', soltar);
+    esteira.addEventListener('pointercancel', soltar);
+    // Teclado: a foto focada vem para a tela e a esteira espera
+    esteira.addEventListener('focusin', (e) => {
+      if (!e.target.matches(':focus-visible')) return;   // foco por clique/toque não pausa; só o do teclado
+      focoDentro = true;
+      const cartao = e.target.closest('.publico');
+      if (cartao) posicao = cartao.offsetLeft - parseFloat(getComputedStyle(trilhoEsteira).paddingLeft);
+    });
+    esteira.addEventListener('focusout', () => { focoDentro = false; });
+
     if ('IntersectionObserver' in window) {
       let jaComecou = false;
       new IntersectionObserver(([e]) => {
-        if (!e.isIntersecting) { esteira.classList.remove('rodando'); return; }
+        if (!e.isIntersecting) { naTelaEsteira = false; return; }
         // na primeira vez, espera 1 segundo parada: dá tempo de ver o 1º cartão inteiro
-        setTimeout(() => esteira.classList.add('rodando'), jaComecou ? 0 : 1000);
+        setTimeout(() => { naTelaEsteira = true; }, jaComecou ? 0 : 1000);
         jaComecou = true;
       }, { threshold: 0.4 }).observe(esteira);
-    } else esteira.classList.add('rodando');
+    } else naTelaEsteira = true;
     let esperaEsteira;
     window.addEventListener('resize', () => { clearTimeout(esperaEsteira); esperaEsteira = setTimeout(montarEsteira, 200); });
 

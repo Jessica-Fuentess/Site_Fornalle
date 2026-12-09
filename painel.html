@@ -111,7 +111,7 @@
     svg.plot .guia.ativa { opacity: .35; }
 
     /* Dica ao passar o mouse */
-    .dica { position: absolute; z-index: 10; pointer-events: none; min-width: 150px; background: var(--casca); color: var(--farinha); border-radius: 10px; padding: 9px 11px; font-size: .8rem; line-height: 1.45; box-shadow: 0 10px 24px -12px rgba(0,0,0,.5); opacity: 0; transform: translateY(4px); transition: opacity .15s, transform .15s; }
+    .dica { position: absolute; top: 0; left: 0; z-index: 10;   /* v12: top/left 0 enquanto escondida, para não aumentar a página no fim */ pointer-events: none; min-width: 150px; background: var(--casca); color: var(--farinha); border-radius: 10px; padding: 9px 11px; font-size: .8rem; line-height: 1.45; box-shadow: 0 10px 24px -12px rgba(0,0,0,.5); opacity: 0; transform: translateY(4px); transition: opacity .15s, transform .15s; }
     .dica.visivel { opacity: 1; transform: none; }
     .dica strong { display: block; margin-bottom: 3px; }
     .dica span { display: flex; justify-content: space-between; gap: 14px; }
@@ -135,7 +135,7 @@
     .medida { min-width: 0; background: var(--cartao); border: 1px solid var(--linha); border-radius: 16px; padding: 18px; }
     .medida h3 { font-size: 1rem; font-weight: 600; }
     .medida p { font-size: .9rem; color: var(--texto-suave); margin-top: 4px; }
-    pre { margin: 10px 0 0; padding: 12px 14px; border-radius: 10px; background: #2B1B12; color: #F3E9DC; font-size: .78rem; line-height: 1.55; overflow-x: auto; }
+    pre { margin: 10px 0 0; padding: 12px 14px; border-radius: 10px; background: #2B1B12; color: #F3E9DC; font-size: .78rem; line-height: 1.55; overflow-x: auto; white-space: pre-wrap; overflow-wrap: anywhere; } /* quebra a linha em vez de cortar o código */
     pre b { color: var(--trigo); font-weight: 600; }
     .rodape { padding: 24px 0 40px; border-top: 1px solid var(--linha); font-size: .82rem; color: var(--texto-suave); }
 

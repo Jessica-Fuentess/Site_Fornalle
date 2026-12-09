@@ -323,6 +323,8 @@
     ['{p} de 10 posições', '{p} of 10 slots', '{p} de 10 posiciones'],
     ['{c} contêineres', '{c} containers', '{c} contenedores'],
     ['+ {n} contêineres', '+ {n} containers', '+ {n} contenedores'],
+    ['Ver cartões anteriores', 'Show previous cards', 'Ver tarjetas anteriores'],
+    ['Ver próximos cartões', 'Show next cards', 'Ver siguientes tarjetas'],
     // v8: frota de contêineres e legenda do embarque
     ['todos cheios', 'all full', 'todos llenos'],
     ['{n} cheios e o último com {p} de 10 posições', '{n} full and the last one with {p} of 10 slots', '{n} llenos y el último con {p} de 10 posiciones'],
