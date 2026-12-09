@@ -4,6 +4,8 @@
 
 [Ver o site no ar](https://jessica-fuentess.github.io/Site_Fornalle/) | [Abrir o painel de indicadores](https://jessica-fuentess.github.io/Site_Fornalle/painel.html) | [Ler como o site foi feito](https://jessica-fuentess.github.io/Site_Fornalle/bastidores.html)
 
+**Projeto irmão:** [Sistema Fornalle · Central de Pessoas](https://github.com/Jessica-Fuentess/Sistema_Fornalle), o sistema interno de RH da mesma empresa, em Python (pandas e Flask).
+
 ![Painel de indicadores da Fornalle, com faturamento, toneladas vendidas, OTIF e ticket médio](documentacao/painel.png)
 
 A Fornalle não existe. Criei a empresa, os produtos e os números para montar o tipo de site que uma indústria de verdade encomendaria. Quem compra aqui é uma rede de supermercados, um atacadista, uma cozinha industrial ou um distribuidor no Chile. Então o site responde às perguntas dessas pessoas: o que vocês fabricam, quanto cabe num contêiner, de onde saiu este lote e como eu peço um orçamento.
