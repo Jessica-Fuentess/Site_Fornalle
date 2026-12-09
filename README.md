@@ -64,7 +64,9 @@ bastidores.html   como o site foi feito
 js/               traduções para inglês e espanhol
 fichas/           fichas técnicas em PDF
 documentacao/     decisões, identidade visual e relatório de testes
+LICENSE           licença MIT
 ```
+
 ---
 
-<sub>A Fornalle é uma empresa fictícia. Produtos, selos, fichas técnicas e números foram criados para este portfólio. Fotos do Unsplash; mapa com dados do IBGE e do Natural Earth.</sub>
+<sub>Licença MIT. A Fornalle é uma empresa fictícia. Produtos, selos, fichas técnicas e números foram criados para este portfólio. Fotos do Unsplash; mapa com dados do IBGE e do Natural Earth.</sub>

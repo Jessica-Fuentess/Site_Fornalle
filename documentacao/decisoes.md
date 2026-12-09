@@ -1,12 +1,11 @@
 # Site Fornalle: decisões do projeto
 
-Resumo de tudo o que foi decidido antes de começar o código. Os detalhes completos estão em
-`empresa-fornalle.md` (conteúdo da empresa), `identidade-visual.md` (visual e estrutura) e
-`frontend-design.md` (guia de design que deve ser seguido ao construir).
+Resumo do que foi decidido antes de começar o código. Os detalhes estão em `empresa-fornalle.md`
+(conteúdo da empresa) e `identidade-visual.md` (visual e estrutura). O que mudou durante o projeto
+está no fim, em "Como ficou".
 
 ## 1. O projeto
 - **Cliente fictício:** Fornalle, indústria de alimentos (panificados, biscoitos e massas secas).
-  Antes se chamava Kora Foods; o nome foi trocado em todos os arquivos.
 - **Público do site:** compradores B2B (redes de supermercado, atacadistas, food service e distribuidores
   fora do Brasil), não o consumidor final.
 - **Objetivo do site:** gerar pedidos de orçamento (marca Fornalle, marca própria e exportação).
@@ -86,16 +85,15 @@ Títulos grandes e pesados, com letras um pouco apertadas. Texto corrido em 17 p
 - **Performance:** imagens WebP com largura e altura, sem bibliotecas, nota alta no Lighthouse.
 - **Formato atual:** tudo em um único `index.html` (HTML, CSS e JavaScript puro), abrindo com dois cliques.
 
-## 10. Pendências
-- [ ] **Stack:** confirmar se fica em HTML/CSS/JS puro (fase 1, mais simples de publicar no GitHub Pages)
-      ou se vai direto para Next.js + Vercel (stack principal do portfólio).
-- [ ] **Formulário:** um site estático não envia e-mail sozinho. Decidir entre um serviço como Formspree
-      ou um formulário só demonstrativo, com mensagem de confirmação.
-- [ ] **Imagens:** definir fotos dos produtos (bancos gratuitos como Unsplash/Pexels, ou ilustrações/ícones próprios),
-      sem marcas reais aparecendo nas embalagens.
-- [ ] **Imagem de compartilhamento (Open Graph)** para o link no LinkedIn e no WhatsApp.
-- [ ] **Fonte:** Plus Jakarta Sans está aprovada, mas é muito comum em templates; avaliar uma fonte de título mais marcante.
-- [ ] **Planejar antes de codar:** seguir o `frontend-design.md` (plano de cores, tipografia e layout, revisão contra o brief, só depois o código).
-- [ ] **Publicação:** GitHub Pages (ou Vercel, se for Next.js).
-- [ ] **Apresentação no portfólio:** README (cliente, problema, solução, tecnologias, prints, link no ar,
-      como rodar, aprendizados), commits organizados, post para o LinkedIn e textos curtos para cliente e recrutador.
+## 10. Como ficou
+- [x] **Stack:** HTML, CSS e JavaScript puros, sem framework e sem biblioteca.
+- [x] **Formulário:** demonstrativo. Valida os campos obrigatórios e mostra uma confirmação; não envia e-mail.
+- [x] **Imagens:** fotos do Unsplash, sem marcas reais nas embalagens.
+- [x] **Imagem de compartilhamento (Open Graph)** nas três páginas.
+- [x] **Fonte:** Plus Jakarta Sans no texto e Archivo nos títulos, mais marcante.
+- [x] **Mais páginas:** além do `index.html`, o painel de indicadores (`painel.html`), a página Bastidores
+      (`bastidores.html`) e o site em português, inglês e espanhol (`js/traducoes.js`).
+- [x] **Animação:** ficou um pouco mais rica do que o planejado (seções que aparecem ao rolar, esteira "Para quem",
+      embarque no porto), sempre desligada para quem pede menos movimento no sistema.
+- [x] **Publicação:** GitHub Pages.
+- [x] **Apresentação no portfólio:** README com link no ar, prints, como rodar e relatório de testes.

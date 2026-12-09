@@ -1,6 +1,6 @@
 # Relatório de testes do site Fornalle (v6)
 
-Data: 03/12/2026. Antes das correções, a versão anterior foi guardada na pasta `backup-v6/`.
+Data: 03/12/2026.
 
 ## O que foi testado
 
