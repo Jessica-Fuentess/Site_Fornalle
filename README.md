@@ -63,13 +63,6 @@ js/               traduções para inglês e espanhol
 fichas/           fichas técnicas em PDF
 documentacao/     decisões, identidade visual e relatório de testes
 ```
-
-## Sobre mim
-
-Sou Jéssica Fuentes, analista de dados e BI em São Paulo. Trabalho com SQL, Power BI, Excel e Python, e também desenvolvo sites como este para empresas.
-
-Se você está contratando ou quer um projeto parecido para a sua empresa, me chame no [LinkedIn](https://www.linkedin.com/in/jessica-fuentess/). Mais projetos no meu [GitHub](https://github.com/Jessica-Fuentess).
-
 ---
 
 <sub>A Fornalle é uma empresa fictícia. Produtos, selos, fichas técnicas e números foram criados para este portfólio. Fotos do Unsplash; mapa com dados do IBGE e do Natural Earth.</sub>
